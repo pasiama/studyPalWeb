@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { Globe, MessageCircle, Send, Users } from "lucide-react";
 
 const socials = [
-  { name: "WhatsApp Channel", icon: MessageCircle, link: "#", color: "hover:text-green-500" },
+  { name: "WhatsApp Channel", icon: MessageCircle, link: "https://whatsapp.com/channel/0029VbDI4nSFSAt2a7npUn3t", color: "hover:text-green-500" },
   { name: "Instagram", icon: Globe, link: "#", color: "hover:text-pink-500" },
   { name: "Twitter / X", icon: Send, link: "#", color: "hover:text-blue-400" },
   { name: "LinkedIn", icon: Users, link: "#", color: "hover:text-blue-700" },

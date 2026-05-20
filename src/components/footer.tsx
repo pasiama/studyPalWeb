@@ -17,17 +17,17 @@ export const Footer = () => {
               </div>
               <span className="text-xl font-bold tracking-tight text-foreground">StudyPal</span>
             </Link>
-            <p className="text-muted-foreground text-sm leading-relaxed max-w-xs">
+             <p className="text-muted-foreground text-sm leading-relaxed max-w-xs">
               Empowering students in Ghana with AI-driven learning tools, personalized feedback, and comprehensive exam preparation.
             </p>
             <div className="flex items-center gap-4">
-              <Link href="#" className="w-10 h-10 bg-secondary rounded-full flex items-center justify-center hover:bg-primary transition-colors group border border-border">
+              <Link href="https://study-pal-web.vercel.app/" className="w-10 h-10 bg-secondary rounded-full flex items-center justify-center hover:bg-primary transition-colors group border border-border">
                 <Globe className="w-4 h-4 text-muted-foreground group-hover:text-background" />
               </Link>
-              <Link href="#" className="w-10 h-10 bg-secondary rounded-full flex items-center justify-center hover:bg-primary transition-colors group border border-border">
-                <Send className="w-4 h-4 text-muted-foreground group-hover:text-background" />
+              <Link href="mailto:studypalgh@gmail.com" className="w-10 h-10 bg-secondary rounded-full flex items-center justify-center hover:bg-primary transition-colors group border border-border">
+                <Mail className="w-4 h-4 text-muted-foreground group-hover:text-background" />
               </Link>
-              <Link href="#" className="w-10 h-10 bg-secondary rounded-full flex items-center justify-center hover:bg-primary transition-colors group border border-border">
+              <Link href="https://wa.me/0278256127" className="w-10 h-10 bg-secondary rounded-full flex items-center justify-center hover:bg-primary transition-colors group border border-border">
                 <MessageCircle className="w-4 h-4 text-muted-foreground group-hover:text-background" />
               </Link>
             </div>
@@ -61,7 +61,7 @@ export const Footer = () => {
             <div className="flex flex-col gap-4">
               <div className="flex items-center gap-3 text-sm text-muted-foreground">
                 <Mail className="w-4 h-4 text-primary" />
-                <span>hello@studypal.edu.gh</span>
+                <span>studypalgh@gmail.com</span>
               </div>
               <div className="flex items-center gap-3 text-sm text-muted-foreground">
                 <MessageCircle className="w-4 h-4 text-primary" />
@@ -79,9 +79,9 @@ export const Footer = () => {
         <div className="pt-8 border-t border-border flex flex-col md:flex-row items-center justify-between gap-6 text-xs text-muted-foreground">
           <p>© 2026 StudyPal Education. All rights reserved.</p>
           <div className="flex items-center gap-8">
-            <Link href="#" className="hover:text-foreground transition-colors">Privacy Policy</Link>
-            <Link href="#" className="hover:text-foreground transition-colors">Terms of Service</Link>
-            <Link href="#" className="hover:text-foreground transition-colors">Cookie Policy</Link>
+            <Link href="/legal/privacy-policy.pdf" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors">Privacy Policy</Link>
+            <Link href="/legal/terms-of-service.pdf" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors">Terms of Service</Link>
+            <Link href="/legal/cookie-policy.pdf" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors">Cookie Policy</Link>
           </div>
         </div>
       </div>

@@ -10,7 +10,7 @@ const options = [
     description: "Best for fast, instant support for students and parents.",
     icon: MessageCircle,
     btnText: "Chat on WhatsApp",
-    link: "https://wa.me/233000000000", // Placeholder
+    link: "https://wa.me/0278256127", // Placeholder
     color: "bg-green-500/10",
     iconColor: "text-green-500",
   },
@@ -19,7 +19,7 @@ const options = [
     description: "For detailed inquiries or technical issues.",
     icon: Mail,
     btnText: "Send Email",
-    link: "mailto:support@studypal.edu.gh",
+    link: "mailto:studypalgh@gmail.com",
     color: "bg-blue-500/10",
     iconColor: "text-blue-500",
   },
