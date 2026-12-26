@@ -38,7 +38,7 @@ export default function ProfilePage() {
       <PageHeader title="Profile">Students and parents see this when they connect with you.</PageHeader>
       {notice && <Notice tone="success">{notice}</Notice>}
       <div className={cardClass}><ProfilePhoto user={user} onChanged={reload} /></div>
-      <Async of={profile}>
+      <Async of={profile} notFound="We couldn't find your teaching details.">
         {(p) => (
           <>
             <Section title="Your details" action={<Button variant="outline" className="h-10 rounded-xl px-4" onClick={() => setEditing(true)}>Edit details</Button>}>

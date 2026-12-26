@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Clock, X } from "lucide-react";
+import { Check, Clock, Minus, X } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Bubble } from "@/components/app/bubble";
@@ -116,7 +116,7 @@ function AnswerCard({ a, n, test, child }: { a: Answer; n: number; test: Result[
   const { question: q } = a;
   const got = marksFor(a);
   const full = got >= q.marks;
-  const [Icon, tone] = isWaiting(a) ? [Clock, "text-muted-foreground"] : full ? [Check, "text-success"] : [X, "text-destructive"];
+  const [Icon, tone] = isWaiting(a) ? [Clock, "text-muted-foreground"] : full ? [Check, "text-success"] : got > 0 ? [Minus, "text-muted-foreground"] : [X, "text-destructive"];
   return (
     <li className={cn(cardClass, "space-y-5")}>
       <div className="flex items-center justify-between gap-4 text-sm">

@@ -98,7 +98,7 @@ export default function AssistantPage() {
           </Async>
         </Section>
       </div>
-      <div aria-live="polite" className="min-w-0 max-xl:-order-1 max-xl:empty:hidden">
+      <div aria-live="polite" className={cn("min-w-0 max-xl:-order-1", !open && "max-xl:hidden")}>
         {open ? (
           <article className={cn(cardClass, "space-y-6 sm:p-8")}>
             <div className="flex flex-wrap items-start justify-between gap-3">
