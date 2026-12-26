@@ -1,5 +1,10 @@
+import { Suspense } from "react";
 import { Shell } from "@/components/app/shell";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return <Shell area="parent">{children}</Shell>;
+  return (
+    <Shell area="parent">
+      <Suspense>{children}</Suspense>
+    </Shell>
+  );
 }

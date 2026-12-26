@@ -9,7 +9,7 @@ import { Modal } from "@/components/app/modal";
 import { ActionLink, Async, Empty, PageHeader, Tabs, cardClass, rowLinkClass } from "@/components/app/page";
 import { Avatar } from "@/components/app/picture";
 import { RichText } from "@/components/app/rich-text";
-import { ClassStream } from "@/components/app/student/class-stream";
+import { ClassStream } from "@/components/app/class-stream";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/app/client";
 import { ago, percent, plural, shortDate } from "@/lib/app/format";
@@ -169,7 +169,7 @@ function Discussions({ classId }: { classId: string }) {
                   <span className="block font-display text-lg font-semibold">{r.title}</span>
                   {r.description && <span className="block text-sm">{r.description}</span>}
                   <span className="block truncate text-sm text-muted-foreground">
-                    {r.messages[0] ? `${r.messages[0].senderName}: ${r.messages[0].content}, ${ago(r.messages[0].createdAt)}` : "No messages yet"}
+                    {r.messages[0] ? `${r.messages[0].senderName}: ${r.messages[0].content || "sent a file"}, ${ago(r.messages[0].createdAt)}` : "No messages yet"}
                   </span>
                 </Link>
               </li>

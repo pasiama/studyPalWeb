@@ -5,14 +5,13 @@ import { AuthHeading } from "@/components/app/auth-heading";
 import { useAuth } from "@/components/app/auth-provider";
 import { Choices, Notice, SubmitButton, TextField } from "@/components/app/form";
 import { api, errorMessage } from "@/lib/app/client";
+import { EXPERIENCE, QUALIFICATIONS } from "@/lib/app/teacher";
 import type { User } from "@/lib/app/types";
 
 const SUBJECTS = [
   "Mathematics", "English", "Integrated Science", "Social Studies", "ICT", "French", "RME", "Ga", "Twi",
   "Physics", "Chemistry", "Biology", "Elective Maths", "Economics", "Government", "History",
 ];
-const QUALIFICATIONS = ["Diploma", "Degree", "Masters", "PhD", "Other"];
-const EXPERIENCE = ["1-2 years", "3-5 years", "6-10 years", "10+ years"];
 const BIO_LIMIT = 300;
 
 const toggle = (list: string[], item: string) => (list.includes(item) ? list.filter((i) => i !== item) : [...list, item]);

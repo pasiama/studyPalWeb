@@ -10,6 +10,7 @@ export type Child = {
   class: string | null;
   level: string | null;
   school: string | null;
+  avatarUrl?: string | null;
   totalTests: number;
   avgScore: number;
 };
@@ -28,6 +29,7 @@ export type User = {
   avatarUrl?: string | null;
   schoolId?: string | null;
   referralCode?: string | null;
+  referralCount?: number;
   parents?: ParentInvite[];
   teachers?: LinkedTeacher[];
   setupComplete?: boolean;

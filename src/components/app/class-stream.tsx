@@ -1,6 +1,6 @@
 "use client";
 
-import { Megaphone } from "lucide-react";
+import { Lock, Megaphone } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@/components/app/auth-provider";
 import { Notice } from "@/components/app/form";
@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 
 type Item = {
   id: string;
+  type: string;
   classroomId: string;
   visibility: string;
   actorName: string;
@@ -28,17 +29,17 @@ type Item = {
 };
 const EMOJI = ["👍", "❤️", "😮", "🔥", "🎉", "✅"];
 
-export function ClassStream({ classId }: { classId: string }) {
-  const stream = useApi<Item[]>(`/stream/classrooms/${classId}/student`);
+/** Posts in a class, newest first. `teacher` adds what only the teacher sees, and `children` go above the list. */
+export function ClassStream({ classId, teacher, children }: { classId: string; teacher?: boolean; children?: (reload: () => void) => React.ReactNode }) {
+  const stream = useApi<Item[]>(`/stream/classrooms/${classId}/${teacher ? "teacher" : "student"}`);
   const [error, setError] = useState("");
 
   useSocket(
     classId,
     (s) => s.emit("join-classroom", { classroomId: classId }),
     {
-      // The channel also carries items meant for the teacher, so only act on ours, and read them from the API.
       "stream-item": (item: Item) => {
-        if (item.classroomId === classId && item.visibility === "ALL_STUDENTS") stream.reload();
+        if (item.classroomId === classId) stream.reload();
       },
     },
     (s) => s.emit("leave-classroom", { classroomId: classId }),
@@ -56,15 +57,18 @@ export function ClassStream({ classId }: { classId: string }) {
 
   return (
     <div className="max-w-3xl space-y-4">
+      {children?.(stream.reload)}
       {error && <Notice>{error}</Notice>}
       <Async of={stream}>
         {(items) =>
           items.length ? (
             <ul className="space-y-4">
-              {items.map((item) => <Post key={item.id} item={item} classId={classId} onReact={react} onReplied={stream.reload} />)}
+              {items.map((item) =>
+                item.visibility === "ALL_STUDENTS" ? <Post key={item.id} item={item} classId={classId} onReact={react} onReplied={stream.reload} /> : <PrivateItem key={item.id} item={item} />,
+              )}
             </ul>
           ) : (
-            <Empty icon={Megaphone} title="Nothing posted yet">Announcements from your teacher will show up here.</Empty>
+            <Empty icon={Megaphone} title="Nothing posted yet">{teacher ? "Your announcements and students' replies will show up here." : "Announcements from your teacher will show up here."}</Empty>
           )
         }
       </Async>
@@ -78,6 +82,19 @@ function Byline({ item }: { item: Item }) {
       <span className="font-semibold">{item.actorName}</span>
       <span className="text-muted-foreground">{item.actorRole === "teacher" ? ", teacher" : ""}, {ago(item.createdAt)}</span>
     </p>
+  );
+}
+
+/** Something only the teacher sees. Students couldn't see a reply, so there's nowhere to write one. */
+function PrivateItem({ item }: { item: Item }) {
+  return (
+    <li className="space-y-1 rounded-2xl border border-dashed p-5">
+      <Byline item={item} />
+      <p className="break-words whitespace-pre-line">{item.content}</p>
+      <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+        <Lock className="size-3.5" aria-hidden /> {item.type === "ANNOUNCEMENT" ? "Sent to some students only" : "Only you can see this"}
+      </p>
+    </li>
   );
 }
 
