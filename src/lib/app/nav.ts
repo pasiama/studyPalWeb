@@ -1,5 +1,5 @@
 import {
-  BadgeCheck, BarChart3, BookOpen, ClipboardList, Coins, FileText, Gift, Home, Library, MessageSquare,
+  BadgeCheck, BarChart3, BookOpen, BookOpenCheck, ClipboardList, Coins, FileText, Gift, Home, Library, MessageSquare,
   NotebookPen, PencilLine, School, Sparkles, Store, Trophy, User, Users, Video, type LucideIcon,
 } from "lucide-react";
 import type { Area } from "./routes";
@@ -57,6 +57,7 @@ export const NAV: Record<Area, { title?: string; items: NavItem[] }[]> = {
     {
       title: "Content",
       items: [
+        { label: "Syllabus", href: "/teacher/syllabus", icon: BookOpenCheck, ready: true },
         { label: "Curriculum notes", href: "/teacher/library", icon: Library, ready: true },
         { label: "Question bank", href: "/teacher/question-bank", icon: BookOpen, ready: true },
         { label: "Past papers", href: "/teacher/past-papers", icon: FileText, ready: true },
