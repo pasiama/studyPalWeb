@@ -7,6 +7,7 @@ import { Choices, Notice, SubmitButton, TextField } from "@/components/app/form"
 import { Modal } from "@/components/app/modal";
 import { PageHeader, Section, cardClass } from "@/components/app/page";
 import { ProfilePhoto } from "@/components/app/profile-photo";
+import { Security } from "@/components/app/security";
 import { Button } from "@/components/ui/button";
 import { api, errorMessage } from "@/lib/app/client";
 import type { LinkedTeacher, ParentInvite, User } from "@/lib/app/types";
@@ -127,6 +128,8 @@ export default function ProfilePage() {
       <Section title="Plan">
         <p className="text-muted-foreground">You&apos;re on the free plan. Paid plans aren&apos;t available yet.</p>
       </Section>
+
+      <Security />
 
       <Modal open={dialog?.kind === "edit"} onClose={() => setDialog(null)} title="Edit details">
         <EditForm user={user} onDone={() => done("Your details are saved.")} />

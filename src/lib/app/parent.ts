@@ -7,7 +7,7 @@ export type DashboardChild = {
   level: string | null;
   class: string | null;
   avatarUrl: string | null;
-  /** Average of the latest 20 tests. */
+  /** Average of every marked test. */
   avgScore: number;
   totalTests: number;
   status: "improving" | "attention" | "stable";
@@ -15,19 +15,27 @@ export type DashboardChild = {
 
 export type Dashboard = {
   children: DashboardChild[];
-  recentActivity: { childId: string; childName: string | null; testTitle: string; subject: string; percentage: number; createdAt: string }[];
+  overview: { avgScore: number; totalTests: number; strongSubjects: string[]; weakSubjects: string[] };
+  recentActivity: { submissionId: string; status: string; childId: string; childName: string | null; testTitle: string; subject: string; percentage: number; createdAt: string }[];
 };
 
+export type TopicRate = { topic: string; subject: string; answers: number; rate: number };
 export type ChildAnalytics = {
-  summary: { avgScore: number; totalTests: number; bestSubject: string; weakestSubject: string };
+  summary: { grade: string; avgScore: number; totalTests: number; bestSubject: string; weakestSubject: string };
   /** Points gained or lost against the period before. 0 also means there was nothing to compare with. */
   trend: number;
   recommendations: string[];
   /** Best first. */
   subjects: { name: string; avg: number; testCount: number }[];
-  progressData: { date: string; score: number }[];
-  recentTests: { id: string; title: string; subject: string; percentage: number; createdAt: string }[];
+  /** Every test in the chosen period, newest first. */
+  tests: { id: string; title: string; subject: string; percentage: number; createdAt: string; status: string }[];
+  /** How many days back these numbers go, or null for a year or all time. */
+  days: number | null;
+  /** Years with tests in them, newest first. */
+  years: number[];
   learningHabits: { practiceDays: number; testsTaken: number };
+  /** Counted over every answer the child has given, whatever the period. */
+  topics: { weak: TopicRate[]; strong: TopicRate[] };
   riskAlerts: { subject: string; message: string }[];
 };
 
@@ -51,6 +59,8 @@ export type Report = {
   metrics: {
     avgScore: number;
     totalTests: number;
+    /** Papers not marked yet. Missing on older reports. */
+    waiting?: number;
     strongSubject: string | null;
     weakSubject: string | null;
     weekStart: string;

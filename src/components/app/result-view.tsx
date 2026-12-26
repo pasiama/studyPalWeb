@@ -49,11 +49,14 @@ export function ResultView({
   back,
   action,
   child,
+  summary,
 }: {
   r: Result;
   back: { href: string; label: string };
   action?: React.ReactNode;
   child?: string;
+  /** Shown between the score and the answers. */
+  summary?: React.ReactNode;
 }) {
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("All");
   const waiting = r.answers.filter(isWaiting).length;
@@ -96,6 +99,8 @@ export function ResultView({
           </p>
         )}
       </div>
+
+      {summary}
 
       <section className="space-y-4">
         <h2 className="font-display text-xl font-semibold">{child ? `${child}'s answers` : "Your answers"}</h2>

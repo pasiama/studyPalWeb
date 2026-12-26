@@ -7,7 +7,7 @@ import { Async, Meter, PageHeader, Section, cardClass, rowLinkClass } from "@/co
 import { LinkChildButton, NoChildren } from "@/components/app/parent/link-child";
 import { Avatar } from "@/components/app/picture";
 import { ResultRows } from "@/components/app/result-rows";
-import { firstName } from "@/components/app/stats";
+import { Stats, firstName } from "@/components/app/stats";
 import { ago, plural } from "@/lib/app/format";
 import { type Dashboard, type DashboardChild, type Inbox, childHref, classAndSchool } from "@/lib/app/parent";
 import { useApi } from "@/lib/app/use-api";
@@ -41,14 +41,26 @@ export default function ParentHome() {
       )}
 
       <Async of={dashboard}>
-        {({ children, recentActivity }) =>
+        {({ children, recentActivity, overview: o }) =>
           children.length ? (
             <>
+              {children.length > 1 && o.totalTests > 0 && (
+                <Section title="All together">
+                  <Stats
+                    items={[
+                      { label: "Average score", value: `${o.avgScore}%` },
+                      { label: "Tests taken", value: String(o.totalTests) },
+                      { label: "Strongest subject", value: o.strongSubjects[0] ?? "None at 70% yet" },
+                      { label: "Needs work", value: o.weakSubjects[0] ?? "Nothing below 60%" },
+                    ]}
+                  />
+                </Section>
+              )}
               <Section title={children.length === 1 ? "Your child" : "Your children"}>
                 <ul className={cn("grid gap-4", children.length > 1 && "lg:grid-cols-2")}>
                   {children.map((c) => (
                     <li key={c.id}>
-                      <ChildCard c={c} />
+                      <ChildCard c={c} subjects={children.length === 1 ? { strong: o.strongSubjects[0], weak: o.weakSubjects[0] } : undefined} />
                     </li>
                   ))}
                 </ul>
@@ -56,12 +68,13 @@ export default function ParentHome() {
               {recentActivity.length > 0 && (
                 <Section title="Latest tests">
                   <ResultRows
-                    rows={recentActivity.slice(0, 6).map((a, i) => ({
-                      key: `${a.childId}-${i}`,
-                      href: `${childHref(a.childId)}#tests`,
+                    rows={recentActivity.slice(0, 6).map((a) => ({
+                      key: a.submissionId,
+                      href: `/parent/insights/results/${a.submissionId}`,
                       title: a.testTitle,
                       detail: [children.length > 1 && firstName(a.childName), a.subject, ago(a.createdAt)].filter(Boolean).join(", "),
                       score: a.percentage,
+                      note: a.status === "PENDING_REVIEW" ? "Being marked" : null,
                     }))}
                   />
                 </Section>
@@ -76,7 +89,7 @@ export default function ParentHome() {
   );
 }
 
-function ChildCard({ c }: { c: DashboardChild }) {
+function ChildCard({ c, subjects }: { c: DashboardChild; subjects?: { strong?: string; weak?: string } }) {
   const name = c.name ?? "Your child";
   return (
     <Link href={childHref(c.id)} className={cn(cardClass, rowLinkClass, "flex h-full flex-col gap-5")}>
@@ -96,10 +109,12 @@ function ChildCard({ c }: { c: DashboardChild }) {
               <span className="text-muted-foreground">average</span>
             </span>
             <span className="text-sm text-muted-foreground">
-              {c.totalTests > 20 ? `Last 20 of ${plural(c.totalTests, "test")}` : plural(c.totalTests, "test")}
+              {plural(c.totalTests, "test")}
             </span>
           </span>
           <Meter value={c.avgScore} label={`${name}: average score`} />
+          {subjects?.strong && <span className="block text-sm">Strongest in {subjects.strong}</span>}
+          {subjects?.weak && <span className="block text-sm">Needs work in {subjects.weak}</span>}
           {c.status === "improving" && (
             <span className="flex items-center gap-2 text-sm font-medium"><TrendingUp className="size-4 text-success" aria-hidden /> Scores went up over the last 3 tests</span>
           )}

@@ -20,6 +20,7 @@ export type User = {
   id: string;
   email: string;
   role: Role;
+  createdAt?: string;
   name: string | null;
   phone?: string | null;
   level?: string | null;
@@ -41,6 +42,9 @@ export type User = {
   lastTestTitle?: string | null;
   studentLinks?: { student: Child }[];
 };
+
+/** What a parent has chosen to be sent. */
+export type NotificationPrefs = { sms: boolean; email: boolean; teacherMessages: boolean; aiReports: boolean };
 
 export type AuthResult = {
   success: true;

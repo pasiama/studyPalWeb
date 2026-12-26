@@ -3,6 +3,7 @@
 import { Check, ListPlus } from "lucide-react";
 import { useState } from "react";
 import { Bubble } from "@/components/app/bubble";
+import { Confirm } from "@/components/app/confirm";
 import { Notice, SubmitButton } from "@/components/app/form";
 import { Modal } from "@/components/app/modal";
 import { ActionLink, Async, Empty, SearchField, cardClass } from "@/components/app/page";
@@ -80,8 +81,10 @@ export function QuestionCard({ q, n, children }: { q: SavedQuestion; n?: number;
   );
 }
 
-export function QuizQuestions({ quizId, questions, locked, onChanged }: { quizId: string; questions: SavedQuestion[]; locked: boolean; onChanged: () => void }) {
+export function QuizQuestions({ quizId, questions, locked, open, onChanged }: { quizId: string; questions: SavedQuestion[]; locked: boolean; open: boolean; onChanged: () => void }) {
   const [adding, setAdding] = useState<"write" | "bank" | null>(null);
+  const [changing, setChanging] = useState<{ q: SavedQuestion; n: number; how: "edit" | "remove" } | null>(null);
+  const editable = !locked && !open;
   const [notice, setNotice] = useState("");
   const save = (list: NewQuestion[]) => api(`/quizzes/${quizId}/questions`, { method: "POST", body: { questions: list } });
   const incomplete = questions.filter(missingAnswer).length;
@@ -95,12 +98,24 @@ export function QuizQuestions({ quizId, questions, locked, onChanged }: { quizId
     <div className="space-y-5">
       {incomplete > 0 && (
         <Notice>
-          {plural(incomplete, "question has", "questions have")} no correct answer set, so every student will get {incomplete === 1 ? "it" : "them"} wrong. Questions can&apos;t be edited yet, so write a new quiz without {incomplete === 1 ? "it" : "them"} before you open this one.
+          {plural(incomplete, "question has", "questions have")} no correct answer set, so every student will get {incomplete === 1 ? "it" : "them"} wrong. {editable ? "Edit or remove" : locked ? "Too late to change" : "Close the quiz, then edit or remove"} {incomplete === 1 ? "it" : "them"}.
         </Notice>
       )}
       {locked ? <p className="text-muted-foreground">Students have taken this quiz, so its questions stay as they are.</p> : questions.length > 0 && actions}
+      {open && !locked && questions.length > 0 && <p className="text-muted-foreground">To edit or remove a question, close the quiz first. You can open it again after.</p>}
       {questions.length ? (
-        <ol className="space-y-4">{questions.map((q, i) => <QuestionCard key={q.id} q={q} n={i + 1} />)}</ol>
+        <ol className="space-y-4">
+          {questions.map((q, i) => (
+            <QuestionCard key={q.id} q={q} n={i + 1}>
+              {editable && (
+                <div className="flex justify-end gap-2 border-t pt-3">
+                  <Button variant="ghost" className="h-10 px-4" aria-label={`Remove question ${i + 1}`} onClick={() => setChanging({ q, n: i + 1, how: "remove" })}>Remove</Button>
+                  <Button variant="outline" className="h-10 rounded-xl px-4" aria-label={`Edit question ${i + 1}`} onClick={() => setChanging({ q, n: i + 1, how: "edit" })}>Edit</Button>
+                </div>
+              )}
+            </QuestionCard>
+          ))}
+        </ol>
       ) : (
         <Empty icon={ListPlus} title="No questions yet" action={actions}>Write them one at a time, or pick some from your question bank.</Empty>
       )}
@@ -114,6 +129,38 @@ export function QuizQuestions({ quizId, questions, locked, onChanged }: { quizId
           }}
         />
       </Modal>
+      <Modal open={changing?.how === "edit"} onClose={() => setChanging(null)} title={`Edit question ${changing?.n ?? ""}`}>
+        {changing && (
+          <QuestionEditor
+            initial={{
+              type: changing.q.type,
+              prompt: changing.q.prompt,
+              marks: changing.q.marks,
+              topic: changing.q.topic ?? undefined,
+              explanation: changing.q.explanation ?? undefined,
+              correctAnswer: changing.q.rubric?.expectedAnswer || changing.q.correctAnswer || undefined,
+              options: changing.q.options,
+            }}
+            save={(q) => api(`/quizzes/${quizId}/questions/${changing.q.id}`, { method: "PUT", body: q })}
+            onSaved={() => {
+              setChanging(null);
+              onChanged();
+            }}
+          />
+        )}
+      </Modal>
+      <Confirm
+        open={changing?.how === "remove"}
+        onClose={() => setChanging(null)}
+        title={`Remove question ${changing?.n ?? ""}?`}
+        description="It goes from this quiz only. A copy in your question bank stays."
+        action="Remove question"
+        run={() => api(`/quizzes/${quizId}/questions/${changing!.q.id}`, { method: "DELETE" })}
+        onDone={() => {
+          setChanging(null);
+          onChanged();
+        }}
+      />
       <Modal open={adding === "bank"} onClose={() => setAdding(null)} title="Add from question bank">
         <BankPicker
           save={save}

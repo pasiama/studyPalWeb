@@ -179,7 +179,7 @@ export function SearchField({ label, ...props }: Omit<React.ComponentProps<"inpu
 /** Links that switch the view on one page, so each view has its own address. */
 export function Tabs({ label, items }: { label: string; items: { label: string; href: string; current: boolean; count?: number }[] }) {
   return (
-    <nav aria-label={label} className="-mx-4 flex gap-1 overflow-x-auto border-b px-4 sm:mx-0 sm:px-0">
+    <nav aria-label={label} className="-mx-4 flex gap-1 overflow-x-auto border-b px-4 sm:mx-0 sm:px-0 print:hidden">
       {items.map((t) => (
         <Link
           key={t.href}

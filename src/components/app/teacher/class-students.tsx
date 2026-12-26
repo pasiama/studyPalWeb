@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { Notice, SubmitButton, TextField } from "@/components/app/form";
 import { Modal } from "@/components/app/modal";
-import { Async, Empty, cardClass, selectClass } from "@/components/app/page";
+import { Async, Empty, cardClass } from "@/components/app/page";
+import { ALL_TIME, KeepAsync, PeriodSelect } from "@/components/app/period";
 import { Avatar } from "@/components/app/picture";
 import { StudentPicker } from "@/components/app/teacher/student-picker";
 import { Button } from "@/components/ui/button";
@@ -17,20 +18,20 @@ import { useSend } from "@/lib/app/use-send";
 import { cn } from "@/lib/utils";
 
 type Activity = {
+  years: number[];
   students: {
     id: string;
     name: string | null;
     avatarUrl: string | null;
     class: string | null;
     timeSpentMinutes: number;
-    assignmentsCompleted: number;
+    papers: number;
     messagesSent: number;
     resourcesViewed: number;
     lastActive: string | null;
   }[];
 };
 type Linked = { id: string; name: string | null; class: string | null; school: string | null };
-const PERIODS = [["week", "Last 7 days"], ["month", "Last month"], ["all", "All time"]] as const;
 
 function CopyButton({ text, label }: { text: string; label: string }) {
   const [copied, setCopied] = useState(false);
@@ -56,8 +57,8 @@ function CopyButton({ text, label }: { text: string; label: string }) {
 }
 
 export function ClassStudents({ c, onChanged }: { c: Classroom; onChanged: () => void }) {
-  const [period, setPeriod] = useState("week");
-  const activity = useApi<Activity>(`/classrooms/${c.id}/activity?period=${period}`);
+  const [period, setPeriod] = useState(ALL_TIME);
+  const activity = useApi<Activity>(`/classrooms/${c.id}/activity?${period}`);
   const [dialog, setDialog] = useState<"add" | "invite" | null>(null);
   const [notice, setNotice] = useState("");
   return (
@@ -76,38 +77,36 @@ export function ClassStudents({ c, onChanged }: { c: Classroom; onChanged: () =>
       </div>
       {notice && <Notice tone="success">{notice}</Notice>}
       {c.students.length ? (
-        <div className="space-y-3">
-          <select aria-label="Period" className={selectClass} value={period} onChange={(e) => setPeriod(e.target.value)}>
-            {PERIODS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-          </select>
-          <Async of={activity}>
-            {({ students }) => (
-              <ul className="divide-y overflow-hidden rounded-2xl border bg-card">
-                {students.map((s) => {
-                  const did = [
-                    s.timeSpentMinutes > 0 && `${plural(s.timeSpentMinutes, "minute")} in class`,
-                    s.assignmentsCompleted > 0 && `${plural(s.assignmentsCompleted, "paper")} handed in`,
-                    s.messagesSent > 0 && plural(s.messagesSent, "message"),
-                    s.resourcesViewed > 0 && `${plural(s.resourcesViewed, "material")} opened`,
-                  ].filter(Boolean);
-                  return (
-                    <li key={s.id}>
-                      <Link href={`/teacher/students/${s.id}?class=${c.id}`} className="flex items-center gap-3 p-4 hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:px-5">
-                        <Avatar name={s.name} src={s.avatarUrl} />
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate font-medium">{s.name ?? "Student"}</span>
-                          <span className="block text-sm text-muted-foreground">{did.length ? did.join(", ") : "No activity in this time"}</span>
-                        </span>
-                        {s.lastActive && <span className="hidden shrink-0 text-sm text-muted-foreground sm:block">Last seen {ago(s.lastActive).toLowerCase()}</span>}
-                        <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
+          <KeepAsync of={activity}>
+            {({ students, years }) => (
+              <div className="space-y-3">
+                <PeriodSelect years={years} value={period} onChange={setPeriod} />
+                <ul className="divide-y overflow-hidden rounded-2xl border bg-card">
+                  {students.map((s) => {
+                    const did = [
+                      s.timeSpentMinutes > 0 && `${plural(s.timeSpentMinutes, "minute")} in class`,
+                      s.papers > 0 && `${plural(s.papers, "paper")} handed in`,
+                      s.messagesSent > 0 && plural(s.messagesSent, "message"),
+                      s.resourcesViewed > 0 && `${plural(s.resourcesViewed, "material")} opened`,
+                    ].filter(Boolean);
+                    return (
+                      <li key={s.id}>
+                        <Link href={`/teacher/students/${s.id}?class=${c.id}`} className="flex items-center gap-3 p-4 hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:px-5">
+                          <Avatar name={s.name} src={s.avatarUrl} />
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate font-medium">{s.name ?? "Student"}</span>
+                            <span className="block text-sm text-muted-foreground">{did.length ? did.join(", ") : period === ALL_TIME ? "No activity yet" : "No activity in this time"}</span>
+                          </span>
+                          {s.lastActive && <span className="hidden shrink-0 text-sm text-muted-foreground sm:block">Last seen {ago(s.lastActive).toLowerCase()}</span>}
+                          <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
             )}
-          </Async>
-        </div>
+          </KeepAsync>
       ) : (
         <Empty icon={Users} title="Nobody has joined yet">Share the class code, or add students who are already linked to you.</Empty>
       )}

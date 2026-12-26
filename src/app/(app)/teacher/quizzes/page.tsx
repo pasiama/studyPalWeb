@@ -4,7 +4,7 @@ import { ClipboardList } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { ActionLink, Async, Empty, PageHeader, SearchField, Tabs, cardClass, rowLinkClass } from "@/components/app/page";
+import { ActionLink, Async, Empty, PageHeader, SearchField, Tabs, cardClass, rowLinkClass, selectClass } from "@/components/app/page";
 import { plural, shortDate } from "@/lib/app/format";
 import { type Quiz, quizStatus } from "@/lib/app/teacher";
 import { useApi } from "@/lib/app/use-api";
@@ -22,6 +22,7 @@ export default function QuizzesPage() {
   const view = useSearchParams().get("show") ?? "";
   const quizzes = useApi<Quiz[]>("/quizzes");
   const [search, setSearch] = useState("");
+  const [kind, setKind] = useState("");
   const create = <ActionLink href="/teacher/quizzes/new">Create a quiz</ActionLink>;
   const matches = (q: Quiz, key: string) => (key === "marking" ? q.pendingCount > 0 : !key || q.status === VIEWS.find((v) => v.key === key)?.status);
   return (
@@ -36,7 +37,7 @@ export default function QuizzesPage() {
               </Empty>
             );
           const term = search.trim().toLowerCase();
-          const shown = all.filter((q) => matches(q, view) && `${q.title} ${q.subject}`.toLowerCase().includes(term));
+          const shown = all.filter((q) => matches(q, view) && (!kind || (q.category === "assessment" ? "assessment" : "quiz") === kind) && `${q.title} ${q.subject}`.toLowerCase().includes(term));
           return (
             <div className="space-y-5">
               <Tabs
@@ -48,7 +49,14 @@ export default function QuizzesPage() {
                   count: all.filter((q) => matches(q, v.key)).length,
                 }))}
               />
-              {all.length > 6 && <SearchField label="Search quizzes" value={search} onChange={(e) => setSearch(e.target.value)} />}
+              <div className="flex flex-wrap gap-3">
+                {all.length > 6 && <SearchField label="Search quizzes" value={search} onChange={(e) => setSearch(e.target.value)} />}
+                <select aria-label="Kind" className={selectClass} value={kind} onChange={(e) => setKind(e.target.value)}>
+                  <option value="">All kinds</option>
+                  <option value="quiz">Quizzes</option>
+                  <option value="assessment">Tests and exams</option>
+                </select>
+              </div>
               {shown.length ? (
                 <ul className="space-y-3">
                   {shown.map((q) => (
