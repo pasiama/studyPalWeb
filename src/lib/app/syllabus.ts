@@ -19,6 +19,7 @@ export type Syllabus = Omit<SyllabusSubject, "classes"> & { classNumber: number;
 export type Unit = SubStrand & { at: string; strand: Strand };
 
 export const CLASSES = [7, 8, 9];
+export const classFrom = (param: string | null) => CLASSES.find((c) => String(c) === param) ?? CLASSES[0];
 export const figureUrl = (src: string) => `${API_URL}/syllabus/figures/${src}`;
 /** A few sub-strands have no title in the printed curriculum. */
 export const subStrandTitle = (s: SubStrand) => s.title || `Sub-strand ${s.number}`;
