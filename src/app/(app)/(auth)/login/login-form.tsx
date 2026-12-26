@@ -12,8 +12,9 @@ import { ApiError, api, errorMessage } from "@/lib/app/client";
 import { destinationFor } from "@/lib/app/routes";
 import type { AuthResult } from "@/lib/app/types";
 
-type Challenge = { userId: string; maskedTarget: string; via: "sms" | "email" };
-const CODE_LIFETIME = 60_000; // the backend expires login codes after a minute
+type Challenge = { userId: string; sentTo: { via: "sms" | "email"; maskedTarget: string }[] };
+const CODE_LIFETIME = 5 * 60_000; // as set by the backend
+const RESEND_WAIT = 60_000;
 
 export function LoginForm() {
   const router = useRouter();
@@ -25,11 +26,13 @@ export function LoginForm() {
   const [challenge, setChallenge] = useState<Challenge | null>(null);
   const [code, setCode] = useState("");
   const [codeDeadline, setCodeDeadline] = useState<number | null>(null);
+  const [resendAt, setResendAt] = useState<number | null>(null);
   const [lockedUntil, setLockedUntil] = useState<number | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const codeSeconds = useCountdown(codeDeadline);
+  const resendSeconds = useCountdown(resendAt);
   const lockSeconds = useCountdown(lockedUntil);
 
   // Covers both a fresh login and someone who is already signed in.
@@ -49,6 +52,7 @@ export function LoginForm() {
       setChallenge(res);
       setCode("");
       setCodeDeadline(Date.now() + CODE_LIFETIME);
+      setResendAt(Date.now() + RESEND_WAIT);
     } catch (e) {
       const until = e instanceof ApiError && e.data.lockedUntil;
       if (until) {
@@ -82,6 +86,7 @@ export function LoginForm() {
 
   if (challenge) {
     const expired = codeSeconds === 0;
+    const { sentTo } = challenge;
     return (
       <div className="space-y-6">
         <BackButton
@@ -93,9 +98,21 @@ export function LoginForm() {
           Use a different account
         </BackButton>
         <AuthHeading title="Enter your code">
-          We sent a 6-digit code by {challenge.via === "sms" ? "SMS" : "email"} to{" "}
-          <span className="font-semibold whitespace-nowrap text-foreground">{challenge.maskedTarget}</span>.
+          {sentTo.length > 0 && (
+            <>
+              We sent a 6-digit code{" "}
+              {sentTo.map((s, i) => (
+                <span key={s.via}>
+                  {i > 0 && " and "}
+                  {s.via === "sms" ? "by SMS to " : "by email to "}
+                  <span className="font-semibold whitespace-nowrap text-foreground">{s.maskedTarget}</span>
+                </span>
+              ))}
+              .
+            </>
+          )}
         </AuthHeading>
+        {!sentTo.length && !error && <Notice>We couldn&apos;t send your code. Try again in a few minutes.</Notice>}
         <OtpInput value={code} onChange={setCode} onComplete={verify} disabled={pending || expired} invalid={!!error} />
         {error && <Notice>{error}</Notice>}
         <div className="flex min-h-11 items-center justify-between gap-4 text-sm text-muted-foreground">
@@ -108,7 +125,11 @@ export function LoginForm() {
               </>
             )}
           </p>
-          {expired && (
+          {resendSeconds > 0 ? (
+            <p>
+              New code in <span className="tabular-nums">{clock(resendSeconds)}</span>
+            </p>
+          ) : (
             <button type="button" onClick={requestCode} disabled={pending} className={linkClass}>
               Send a new code
             </button>
