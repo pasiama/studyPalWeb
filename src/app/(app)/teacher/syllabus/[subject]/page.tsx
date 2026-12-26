@@ -3,7 +3,7 @@
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Async, PageHeader, Tabs, selectClass } from "@/components/app/page";
 import { SyllabusContents, SyllabusUnit } from "@/components/app/teacher/syllabus";
-import { CLASSES, subStrandTitle, unitsOf, type Syllabus } from "@/lib/app/syllabus";
+import { CLASSES, classFrom, subStrandTitle, unitsOf, type Syllabus } from "@/lib/app/syllabus";
 import { useApi } from "@/lib/app/use-api";
 import { cn } from "@/lib/utils";
 
@@ -11,14 +11,14 @@ export default function SubjectSyllabusPage() {
   const { subject } = useParams<{ subject: string }>();
   const params = useSearchParams();
   const router = useRouter();
-  const cls = CLASSES.find((c) => String(c) === params.get("class")) ?? CLASSES[0];
+  const cls = classFrom(params.get("class"));
   const syllabus = useApi<Syllabus>(`/syllabus/${subject}/${cls}`);
   const base = `/teacher/syllabus/${subject}`;
   const href = (at: string) => `${base}?class=${cls}&at=${at}`;
 
   return (
     <div className="space-y-6">
-      <PageHeader title={syllabus.data?.name ?? "Syllabus"} back={{ href: "/teacher/syllabus", label: "All subjects" }}>
+      <PageHeader title={syllabus.data?.name ?? "Syllabus"} back={{ href: `/teacher/syllabus?class=${cls}`, label: "All subjects" }}>
         {syllabus.data && `${syllabus.data.curriculum}, ${syllabus.data.publisher}`}
       </PageHeader>
       <Tabs label="Class" items={CLASSES.map((c) => ({ label: `Basic ${c}`, href: `${base}?class=${c}`, current: c === cls }))} />
