@@ -11,4 +11,10 @@ export function Stats({ items }: { items: { label: string; value: string }[] }) 
   );
 }
 
-export const firstName = (name?: string | null) => name?.trim().split(/\s+/)[0] ?? "";
+const TITLE = /^(mr|mrs|ms|miss|madam|dr|prof|rev|sir)\.?$/i;
+
+/** What to call someone. Keeps the whole name when it starts with a title, so "Mrs Owusu" isn't greeted as "Mrs". */
+export function firstName(name?: string | null) {
+  const first = name?.trim().split(/\s+/)[0] ?? "";
+  return TITLE.test(first) ? name!.trim() : first;
+}

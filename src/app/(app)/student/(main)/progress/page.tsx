@@ -6,9 +6,9 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { ActionLink, Async, Empty, Meter, PageHeader, Section, Tabs, cardClass, rowLinkClass, selectClass } from "@/components/app/page";
 import { ResultList } from "@/components/app/student/result-list";
-import { ScoreTrend } from "@/components/app/student/score-trend";
+import { ScoreTrend } from "@/components/app/score-trend";
 import { TopicList } from "@/components/app/student/topic-list";
-import { percent, plural } from "@/lib/app/format";
+import { percent, plural, shortDate } from "@/lib/app/format";
 import { type Analytics, type Submission, focusTopics } from "@/lib/app/student";
 import { useApi } from "@/lib/app/use-api";
 import { cn } from "@/lib/utils";
@@ -75,7 +75,11 @@ function Scores() {
                 Average <span className="font-display text-xl font-semibold">{average}%</span> across {plural(shown.length, "test")}
                 {days > 1 && `. You've practised ${days} days in a row.`}
               </p>
-              <ScoreTrend results={shown} />
+              <ScoreTrend
+                tests={shown
+                  .toSorted((a, b) => a.createdAt.localeCompare(b.createdAt))
+                  .map((r) => ({ key: r.id, title: r.test.title, date: shortDate(r.createdAt), score: percent(r.score, r.maxScore ?? r.test.totalMarks) }))}
+              />
             </div>
             <Section title="Your results">
               <ResultList results={shown.slice(0, count)} />

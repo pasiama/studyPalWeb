@@ -23,6 +23,7 @@ export const NAV: Record<Area, { title?: string; items: NavItem[] }[]> = {
         { label: "Practice", href: "/student/practice", icon: PencilLine, ready: true, tab: true },
         { label: "Library", href: "/student/library", icon: Library, ready: true },
         { label: "Classrooms", href: "/student/classrooms", icon: Users, ready: true },
+        { label: "Messages", href: "/student/messages", icon: MessageSquare, ready: true },
       ],
     },
     {
@@ -46,33 +47,34 @@ export const NAV: Record<Area, { title?: string; items: NavItem[] }[]> = {
     {
       title: "Teach",
       items: [
-        { label: "Classrooms", href: "/teacher/classrooms", icon: Users, tab: true },
-        { label: "Quizzes", href: "/teacher/quizzes", icon: ClipboardList, tab: true },
-        { label: "Lessons", href: "/teacher/lessons", icon: NotebookPen },
-        { label: "Messages", href: "/teacher/messages", icon: MessageSquare },
+        { label: "Classrooms", href: "/teacher/classrooms", icon: Users, ready: true, tab: true },
+        { label: "Quizzes", href: "/teacher/quizzes", icon: ClipboardList, ready: true, tab: true },
+        { label: "Lessons", href: "/teacher/lessons", icon: NotebookPen, ready: true },
+        { label: "Messages", href: "/teacher/messages", icon: MessageSquare, ready: true },
       ],
     },
     {
       title: "Content",
       items: [
-        { label: "Question bank", href: "/teacher/question-bank", icon: BookOpen },
-        { label: "Past papers", href: "/teacher/past-papers", icon: FileText },
-        { label: "AI assistant", href: "/teacher/assistant", icon: Sparkles },
-        { label: "Marketplace", href: "/teacher/marketplace", icon: Store },
+        { label: "Question bank", href: "/teacher/question-bank", icon: BookOpen, ready: true },
+        { label: "Past papers", href: "/teacher/past-papers", icon: FileText, ready: true },
+        { label: "AI assistant", href: "/teacher/assistant", icon: Sparkles, ready: true },
+        { label: "Marketplace", href: "/teacher/marketplace", icon: Store, ready: true },
       ],
     },
     {
       title: "Results",
       items: [
-        { label: "Analytics", href: "/teacher/analytics", icon: BarChart3 },
-        { label: "Rankings", href: "/teacher/rankings", icon: Trophy },
+        { label: "Analytics", href: "/teacher/analytics", icon: BarChart3, ready: true },
+        { label: "Rankings", href: "/teacher/rankings", icon: Trophy, ready: true },
       ],
     },
     {
       title: "Account",
       items: [
-        { label: "Refer and earn", href: "/teacher/referrals", icon: Gift },
-        { label: "Profile", href: "/teacher/profile", icon: User, tab: true },
+        { label: "AI credits", href: "/teacher/credits", icon: Coins, ready: true },
+        { label: "Refer and earn", href: "/teacher/referrals", icon: Gift, ready: true },
+        { label: "Profile", href: "/teacher/profile", icon: User, ready: true, tab: true },
       ],
     },
   ],
@@ -80,10 +82,10 @@ export const NAV: Record<Area, { title?: string; items: NavItem[] }[]> = {
     {
       items: [
         { label: "Home", href: "/parent", icon: Home, ready: true, tab: true },
-        { label: "Insights", href: "/parent/insights", icon: BarChart3, tab: true },
-        { label: "Messages", href: "/parent/messages", icon: MessageSquare, tab: true },
-        { label: "Reports", href: "/parent/reports", icon: FileText },
-        { label: "Profile", href: "/parent/profile", icon: User, tab: true },
+        { label: "Insights", href: "/parent/insights", icon: BarChart3, ready: true, tab: true },
+        { label: "Messages", href: "/parent/messages", icon: MessageSquare, ready: true, tab: true },
+        { label: "Reports", href: "/parent/reports", icon: FileText, ready: true },
+        { label: "Profile", href: "/parent/profile", icon: User, ready: true, tab: true },
       ],
     },
   ],

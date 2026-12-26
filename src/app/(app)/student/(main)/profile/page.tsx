@@ -10,6 +10,7 @@ import { ProfilePhoto } from "@/components/app/profile-photo";
 import { Button } from "@/components/ui/button";
 import { api, errorMessage } from "@/lib/app/client";
 import type { LinkedTeacher, ParentInvite, User } from "@/lib/app/types";
+import { useSend } from "@/lib/app/use-send";
 import { cn } from "@/lib/utils";
 
 type Dialog = { kind: "edit" | "parent" | "teacher" | "code" } | { kind: "remove"; path: string; name: string } | null;
@@ -144,25 +145,6 @@ export default function ProfilePage() {
       </Modal>
     </div>
   );
-}
-
-/** Pending and error state for a dialog that sends one request. */
-function useSend() {
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState("");
-  const send = (request: () => Promise<unknown>, onDone: () => void) => async (e?: React.FormEvent) => {
-    e?.preventDefault();
-    setPending(true);
-    setError("");
-    try {
-      await request();
-      onDone();
-    } catch (err) {
-      setError(errorMessage(err));
-      setPending(false);
-    }
-  };
-  return { pending, error, send };
 }
 
 function EditForm({ user, onDone }: { user: User; onDone: () => void }) {

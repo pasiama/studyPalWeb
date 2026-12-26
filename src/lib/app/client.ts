@@ -121,7 +121,9 @@ export async function api<T>(path: string, { method = "GET", body, auth = true, 
 
   const data = await res.json().catch(() => ({}));
   if (!res.ok || data.success === false) {
-    throw new ApiError(data.message || "Something went wrong. Try again.", res.status, data);
+    // Form checks come back as a list such as ["name: Too short"]; the first one is the useful part.
+    const first = Array.isArray(data.errors) && typeof data.errors[0] === "string" ? data.errors[0].replace(/^[\w.]+: /, "") : "";
+    throw new ApiError(first || data.message || "Something went wrong. Try again.", res.status, data);
   }
   return data as T;
 }

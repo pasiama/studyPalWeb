@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { percent, shortDate } from "@/lib/app/format";
-import type { Submission } from "@/lib/app/student";
 
 const H = 240;
 const PAD = { top: 16, right: 20, bottom: 30, left: 44 };
 
-/** Test scores over time, one point per test. */
-export function ScoreTrend({ results }: { results: Submission[] }) {
+export type TrendPoint = { key: string; score: number; date: string; title?: string };
+
+/** Test scores over time, one point per test, oldest first. */
+export function ScoreTrend({ tests }: { tests: TrendPoint[] }) {
   const id = useId();
   const svg = useRef<SVGSVGElement>(null);
   const [active, setActive] = useState<number | null>(null);
@@ -21,18 +21,14 @@ export function ScoreTrend({ results }: { results: Submission[] }) {
     return () => watch.disconnect();
   }, []);
 
-  const rows = [...results].sort((a, b) => a.createdAt.localeCompare(b.createdAt)).slice(-20);
+  const rows = tests.slice(-20);
   const plotW = W - PAD.left - PAD.right;
   const plotH = H - PAD.top - PAD.bottom;
-  const points = rows.map((r, i) => {
-    const score = percent(r.score, r.maxScore ?? r.test.totalMarks);
-    return {
-      r,
-      score,
-      x: PAD.left + (rows.length === 1 ? plotW / 2 : (i / (rows.length - 1)) * plotW),
-      y: PAD.top + (1 - score / 100) * plotH,
-    };
-  });
+  const points = rows.map((r, i) => ({
+    ...r,
+    x: PAD.left + (rows.length === 1 ? plotW / 2 : (i / (rows.length - 1)) * plotW),
+    y: PAD.top + (1 - r.score / 100) * plotH,
+  }));
   const point = active === null ? null : points[active];
 
   const nearest = (clientX: number) => {
@@ -62,7 +58,7 @@ export function ScoreTrend({ results }: { results: Submission[] }) {
             setActive((a) => Math.max(0, Math.min(points.length - 1, a === null ? (step > 0 ? 0 : points.length - 1) : a + step)));
           }}
         >
-          <title id={id}>{`Scores in your last ${rows.length} tests, from ${points[0].score}% to ${points.at(-1)!.score}%`}</title>
+          <title id={id}>{`Scores in ${rows.length} tests, from ${points[0].score}% to ${points.at(-1)!.score}%`}</title>
           {[0, 50, 100].map((v) => {
             const y = PAD.top + (1 - v / 100) * plotH;
             return (
@@ -72,14 +68,14 @@ export function ScoreTrend({ results }: { results: Submission[] }) {
               </g>
             );
           })}
-          <text x={PAD.left} y={H - 6} className="fill-muted-foreground text-xs">{shortDate(rows[0].createdAt)}</text>
+          <text x={PAD.left} y={H - 6} className="fill-muted-foreground text-xs">{rows[0].date}</text>
           {rows.length > 1 && (
-            <text x={W - PAD.right} y={H - 6} textAnchor="end" className="fill-muted-foreground text-xs">{shortDate(rows.at(-1)!.createdAt)}</text>
+            <text x={W - PAD.right} y={H - 6} textAnchor="end" className="fill-muted-foreground text-xs">{rows.at(-1)!.date}</text>
           )}
           {point && <line x1={point.x} x2={point.x} y1={PAD.top} y2={PAD.top + plotH} className="stroke-muted-foreground" />}
           <polyline points={points.map((p) => `${p.x},${p.y}`).join(" ")} fill="none" stroke="currentColor" strokeWidth={2} strokeLinejoin="round" />
           {points.map((p, i) => (
-            <circle key={p.r.id} cx={p.x} cy={p.y} r={i === active ? 7 : 5} fill="currentColor" className="stroke-card" strokeWidth={2} />
+            <circle key={p.key} cx={p.x} cy={p.y} r={i === active ? 7 : 5} fill="currentColor" className="stroke-card" strokeWidth={2} />
           ))}
         </svg>
         {point && (
@@ -88,12 +84,12 @@ export function ScoreTrend({ results }: { results: Submission[] }) {
             style={{ left: `clamp(5.5rem, ${(point.x / W) * 100}%, calc(100% - 5.5rem))`, top: point.y > H / 2 ? 0 : "auto", bottom: point.y > H / 2 ? "auto" : 0 }}
           >
             <p className="font-semibold">{point.score}%</p>
-            <p className="truncate">{point.r.test.title}</p>
-            <p className="text-muted-foreground">{shortDate(point.r.createdAt)}</p>
+            {point.title && <p className="truncate">{point.title}</p>}
+            <p className="text-muted-foreground">{point.date}</p>
           </div>
         )}
       </div>
-      <p className="sr-only" aria-live="polite">{point && `${point.r.test.title}, ${point.score}%, ${shortDate(point.r.createdAt)}`}</p>
+      <p className="sr-only" aria-live="polite">{point && [point.title, `${point.score}%`, point.date].filter(Boolean).join(", ")}</p>
     </figure>
   );
 }
