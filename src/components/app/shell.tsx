@@ -39,7 +39,7 @@ function Frame({ area, user, children }: { area: Area; user: User; children: Rea
   const current = items.find((i) => isActive(i, area, pathname));
 
   return (
-    <div className="min-h-dvh lg:pl-64">
+    <div className="min-h-dvh lg:pl-64 print:pl-0">
       <a
         href="#content"
         className="sr-only z-50 rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
@@ -47,11 +47,11 @@ function Frame({ area, user, children }: { area: Area; user: User; children: Rea
         Skip to content
       </a>
 
-      <aside className="fixed inset-y-0 left-0 hidden w-64 lg:block">
+      <aside className="fixed inset-y-0 left-0 hidden w-64 lg:block print:hidden">
         <Sidebar area={area} user={user} />
       </aside>
 
-      <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b bg-background/90 px-4 backdrop-blur sm:px-8">
+      <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b bg-background/90 px-4 backdrop-blur sm:px-8 print:hidden">
         <p className="font-display text-lg font-semibold">{current?.label ?? "StudyPal"}</p>
         <ThemeToggle />
       </header>
@@ -62,7 +62,7 @@ function Frame({ area, user, children }: { area: Area; user: User; children: Rea
 
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t bg-background pb-[env(safe-area-inset-bottom)] lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t bg-background pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden"
       >
         {items
           .filter((i) => i.tab)
@@ -103,6 +103,9 @@ function Frame({ area, user, children }: { area: Area; user: User; children: Rea
 const tabClass =
   "flex min-h-16 flex-col items-center justify-center gap-0.5 text-xs text-muted-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring";
 
+/** The menu is longer than some screens, so the current page is scrolled to. */
+const keepInView = (link: HTMLElement | null) => link?.scrollIntoView({ block: "nearest" });
+
 function Sidebar({ area, user, onNavigate }: { area: Area; user: User; onNavigate?: () => void }) {
   const pathname = usePathname();
   const { signOut } = useAuth();
@@ -131,6 +134,7 @@ function Sidebar({ area, user, onNavigate }: { area: Area; user: User; onNavigat
                   <li key={item.href}>
                     <Link
                       href={item.href}
+                      ref={active ? keepInView : undefined}
                       onClick={onNavigate}
                       aria-current={active ? "page" : undefined}
                       className={cn(

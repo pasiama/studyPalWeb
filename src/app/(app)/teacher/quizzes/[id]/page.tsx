@@ -4,7 +4,8 @@ import { LoaderCircle } from "lucide-react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useEffectEvent, useState } from "react";
 import { Confirm } from "@/components/app/confirm";
-import { Notice, SubmitButton, TextField } from "@/components/app/form";
+import { SelectField, TextArea } from "@/components/app/fields";
+import { Choices, Notice, SubmitButton, TextField } from "@/components/app/form";
 import { Modal } from "@/components/app/modal";
 import { Async, PageHeader, Tabs } from "@/components/app/page";
 import { AssignQuiz } from "@/components/app/teacher/assign-quiz";
@@ -15,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { api, errorMessage } from "@/lib/app/client";
 import { plural, shortDate } from "@/lib/app/format";
 import { waitForQuestions } from "@/lib/app/generation";
-import { type ClassSummary, quizStatus } from "@/lib/app/teacher";
+import { type ClassSummary, DIFFICULTY, quizStatus } from "@/lib/app/teacher";
 import { useApi } from "@/lib/app/use-api";
 import { useSend } from "@/lib/app/use-send";
 
@@ -28,6 +29,8 @@ type Quiz = {
   duration: number;
   status: string;
   sourceType: string | null;
+  difficulty: string;
+  category: string | null;
   questions: SavedQuestion[];
   classroomAssignments: { dueDate: string | null; classroom: { id: string; name: string } }[];
   _count: { submissions: number };
@@ -91,7 +94,7 @@ export default function QuizPage() {
               }
             >
               <p>
-                <span className="font-semibold text-foreground">{quizStatus(q.status)}.</span> {q.subject}, {q.level}. {plural(q.questions.length, "question")}, {plural(q.questions.reduce((n, x) => n + x.marks, 0), "mark")}, {plural(q.duration, "minute")}.
+                <span className="font-semibold text-foreground">{quizStatus(q.status)}.</span> {q.subject}, {q.level}. {plural(q.questions.length, "question")}, {plural(q.questions.reduce((n, x) => n + x.marks, 0), "mark")}, {plural(q.duration, "minute")}. {q.category === "assessment" ? "Test or exam" : "Quiz"}, {(DIFFICULTY.find((d) => d.value === q.difficulty)?.label ?? "Medium").replace(/^[EMH]/, (c) => c.toLowerCase())}.
               </p>
               <p>
                 {assigned.length
@@ -116,7 +119,7 @@ export default function QuizPage() {
             ) : writing ? (
               <StillWriting quizId={id} onReady={quiz.reload} />
             ) : (
-              <QuizQuestions quizId={id} questions={q.questions} locked={q._count.submissions > 0} onChanged={quiz.reload} />
+              <QuizQuestions quizId={id} questions={q.questions} locked={q._count.submissions > 0} open={open} onChanged={quiz.reload} />
             )}
 
             <Modal open={dialog === "assign"} onClose={() => setDialog(null)} title="Set for a class" description={open ? "Students in the class can take it right away." : "Students see it once you open the quiz."}>
@@ -164,10 +167,17 @@ function StillWriting({ quizId, onReady }: { quizId: string; onReady: () => void
 function EditForm({ q, onDone }: { q: Quiz; onDone: () => void }) {
   const [title, setTitle] = useState(q.title);
   const [duration, setDuration] = useState(String(q.duration));
+  const [description, setDescription] = useState(q.description ?? "");
+  const [difficulty, setDifficulty] = useState(q.difficulty);
+  const [kind, setKind] = useState<"Quiz" | "Test or exam">(q.category === "assessment" ? "Test or exam" : "Quiz");
   const { pending, error, send } = useSend();
+  const body = { title: title.trim(), duration: Number(duration), description: description.trim() || null, difficulty, category: kind === "Quiz" ? "quiz" : "assessment" };
   return (
-    <form className="space-y-5" onSubmit={send(() => api(`/quizzes/${q.id}`, { method: "PUT", body: { title: title.trim(), duration: Number(duration) } }), onDone)}>
+    <form className="space-y-5" onSubmit={send(() => api(`/quizzes/${q.id}`, { method: "PUT", body }), onDone)}>
       <TextField label="Title" required minLength={3} maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} />
+      <TextArea label="Description (optional)" maxLength={600} value={description} onChange={(e) => setDescription(e.target.value)} />
+      <Choices label="Kind" options={["Quiz", "Test or exam"] as const} value={kind} onToggle={setKind} />
+      <SelectField label="Difficulty" options={DIFFICULTY} value={difficulty} onChange={(e) => setDifficulty(e.target.value)} />
       <TextField label="Time allowed, in minutes" type="number" inputMode="numeric" required min={1} max={480} value={duration} onChange={(e) => setDuration(e.target.value)} />
       {error && <Notice>{error}</Notice>}
       <SubmitButton pending={pending} disabled={title.trim().length < 3}>Save changes</SubmitButton>

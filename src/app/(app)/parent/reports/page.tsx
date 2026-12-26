@@ -39,7 +39,7 @@ export default function ReportsPage() {
 
   return (
     <div className="space-y-8">
-      <PageHeader title="Weekly reports">A summary of the last 7 days. One is made for you every Sunday, or make one now.</PageHeader>
+      <PageHeader title="Weekly reports">A summary of the last 7 days. One is made every Sunday while Weekly Reports is on in your profile, or make one now.</PageHeader>
       {children.length > 0 && (
         <div className="flex flex-wrap gap-3">
           {children.map((c) => {
@@ -87,10 +87,13 @@ function ReportCard({ r }: { r: Report }) {
       </header>
       {m ? (
         <>
-          {m.totalTests > 0 ? (
+          {m.totalTests > 0 && m.waiting === m.totalTests ? (
+            <p>{name} took {plural(m.totalTests, "test")}, still being marked.</p>
+          ) : m.totalTests > 0 ? (
             <p>
-              {name} averaged <span className="font-display text-xl font-semibold">{m.avgScore}%</span> over {plural(m.totalTests, "test")}
+              {name} averaged <span className="font-display text-xl font-semibold">{m.avgScore}%</span> over {plural(m.totalTests - (m.waiting ?? 0), "test")}
               {trend === 0 ? ", the same as usual." : `, ${plural(Math.abs(trend), "point")} ${trend > 0 ? "above" : "below"} their usual average.`}
+              {!!m.waiting && ` Another ${m.waiting} ${m.waiting === 1 ? "is" : "are"} still being marked.`}
             </p>
           ) : (
             <p>{name} took no tests this week.</p>

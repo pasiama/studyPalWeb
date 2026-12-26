@@ -7,6 +7,9 @@ const PAD = { top: 16, right: 20, bottom: 30, left: 44 };
 
 export type TrendPoint = { key: string; score: number; date: string; title?: string };
 
+/** More points than this can't be told apart. */
+const MOST = 60;
+
 /** Test scores over time, one point per test, oldest first. */
 export function ScoreTrend({ tests }: { tests: TrendPoint[] }) {
   const id = useId();
@@ -21,7 +24,7 @@ export function ScoreTrend({ tests }: { tests: TrendPoint[] }) {
     return () => watch.disconnect();
   }, []);
 
-  const rows = tests.slice(-20);
+  const rows = tests.slice(-MOST);
   const plotW = W - PAD.left - PAD.right;
   const plotH = H - PAD.top - PAD.bottom;
   const points = rows.map((r, i) => ({
@@ -75,7 +78,7 @@ export function ScoreTrend({ tests }: { tests: TrendPoint[] }) {
           {point && <line x1={point.x} x2={point.x} y1={PAD.top} y2={PAD.top + plotH} className="stroke-muted-foreground" />}
           <polyline points={points.map((p) => `${p.x},${p.y}`).join(" ")} fill="none" stroke="currentColor" strokeWidth={2} strokeLinejoin="round" />
           {points.map((p, i) => (
-            <circle key={p.key} cx={p.x} cy={p.y} r={i === active ? 7 : 5} fill="currentColor" className="stroke-card" strokeWidth={2} />
+            <circle key={p.key} cx={p.x} cy={p.y} r={(i === active ? 7 : 5) - (rows.length > 25 ? 1.5 : 0)} fill="currentColor" className="stroke-card" strokeWidth={2} />
           ))}
         </svg>
         {point && (
@@ -89,6 +92,7 @@ export function ScoreTrend({ tests }: { tests: TrendPoint[] }) {
           </div>
         )}
       </div>
+      {tests.length > MOST && <figcaption className="text-sm text-muted-foreground">The latest {MOST} of {tests.length} tests.</figcaption>}
       <p className="sr-only" aria-live="polite">{point && [point.title, `${point.score}%`, point.date].filter(Boolean).join(", ")}</p>
     </figure>
   );

@@ -5,14 +5,16 @@ import { useState } from "react";
 import { SelectField, TextArea } from "@/components/app/fields";
 import { Notice, SubmitButton, TextField } from "@/components/app/form";
 import { Modal } from "@/components/app/modal";
-import { Async, Meter, PageHeader, Section, cardClass } from "@/components/app/page";
+import { Meter, PageHeader, Section, cardClass, selectClass } from "@/components/app/page";
+import { ALL_TIME, KeepAsync, PeriodSelect } from "@/components/app/period";
 import { Avatar } from "@/components/app/picture";
 import { ResultRows } from "@/components/app/result-rows";
+import { ShowMore } from "@/components/app/show-more";
 import { ScoreTrend } from "@/components/app/score-trend";
 import { Stats, firstName } from "@/components/app/stats";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/app/client";
-import { plural, shortDate } from "@/lib/app/format";
+import { clockTime, plural, shortDate } from "@/lib/app/format";
 import { useApi } from "@/lib/app/use-api";
 import { useSend } from "@/lib/app/use-send";
 import { cn } from "@/lib/utils";
@@ -22,6 +24,7 @@ type Topic = { name: string; subject: string; mastery: number; total: number };
 type Student = {
   profile: Person & { school: string | null; level: string | null; class: string | null; avatarUrl: string | null; parents: Person[] };
   stats: { avgScore: number; totalTests: number; learningStatus: string };
+  years: number[];
   subjectBreakdown: { name: string; avg: number; tests: number }[];
   weakTopics: Topic[];
   strongTopics: Topic[];
@@ -35,12 +38,13 @@ const TREND: Record<string, string> = { IMPROVING: "Going up", NEEDS_ATTENTION: 
 export default function StudentPage() {
   const { id } = useParams<{ id: string }>();
   const classId = useSearchParams().get("class");
-  const student = useApi<Student>(`/analytics/student/${id}`);
+  const [period, setPeriod] = useState(ALL_TIME);
+  const student = useApi<Student>(`/analytics/student/${id}?${period}`);
   const [writing, setWriting] = useState(false);
   const [sent, setSent] = useState("");
   return (
-    <Async of={student} rows={5} notFound="This student isn't in your classes or linked to you.">
-      {({ profile: p, stats, subjectBreakdown, weakTopics, strongTopics, aiInsights, recentSubmissions, linkedClassrooms }) => {
+    <KeepAsync of={student} rows={5} notFound="This student isn't in your classes or linked to you.">
+      {({ profile: p, stats, years, subjectBreakdown, weakTopics, strongTopics, aiInsights, recentSubmissions, linkedClassrooms }) => {
         const name = firstName(p.name) || "This student";
         const marked = recentSubmissions.filter((s) => s.score !== null && s.status !== "PENDING_REVIEW");
         return (
@@ -56,8 +60,15 @@ export default function StudentPage() {
               </span>
             </PageHeader>
             {sent && <Notice tone="success">{sent}</Notice>}
+            <PeriodSelect years={years} value={period} onChange={setPeriod} />
             {stats.totalTests === 0 ? (
-              <p className={cardClass}>{name} hasn&apos;t taken a test yet. Scores and topics show up here after the first one.</p>
+              <p className={cardClass}>
+                {recentSubmissions.length
+                  ? `${name}'s papers from this time are still being marked.`
+                  : years.length
+                    ? `${name} took no tests in this time. Choose All time to see earlier ones.`
+                    : `${name} hasn't taken a test yet. Scores and topics show up here after the first one.`}
+              </p>
             ) : (
               <>
                 <Stats
@@ -91,6 +102,7 @@ export default function StudentPage() {
                   </Section>
                   <Section title="Topics">
                     <div className={cn(cardClass, "space-y-5")}>
+                      <p className="text-sm text-muted-foreground">Counted over every test so far.</p>
                       <TopicList title="Needs work" topics={weakTopics} none="No weak topics found." />
                       <TopicList title="Strong" topics={strongTopics} none="None yet." />
                     </div>
@@ -106,7 +118,7 @@ export default function StudentPage() {
               </>
             )}
             {recentSubmissions.length > 0 && (
-              <Section title="Latest tests">
+              <Section title="Tests">
                 <ResultRows
                   rows={recentSubmissions.map((s) => ({
                     key: s.id,
@@ -119,6 +131,7 @@ export default function StudentPage() {
                 />
               </Section>
             )}
+            {linkedClassrooms.length > 0 && <InClass studentId={p.id} classes={linkedClassrooms} first={classId} period={period} />}
             {linkedClassrooms.length > 0 && (
               <Section title={`Your classes with ${name}`}>
                 <ul className="divide-y overflow-hidden rounded-2xl border bg-card">
@@ -137,7 +150,66 @@ export default function StudentPage() {
           </div>
         );
       }}
-    </Async>
+    </KeepAsync>
+  );
+}
+
+type Activity = {
+  metrics: { timeSpentMinutes: number; messagesSent: number; resourcesViewed: number };
+  timeline: { id: string; eventType: string; timestamp: string }[];
+  submissions: unknown[];
+};
+const EVENTS: Record<string, string> = {
+  class_joined: "Opened the class",
+  class_left: "Left the class",
+  assignment_opened: "Opened a quiz",
+  assignment_submitted: "Handed in a quiz",
+  quiz_started: "Started a quiz",
+  quiz_completed: "Finished a quiz",
+  message_sent: "Wrote in a discussion",
+  resource_viewed: "Opened a material",
+};
+
+/** What the student did inside one class, beyond their scores. */
+function InClass({ studentId, classes, first, period }: { studentId: string; classes: Student["linkedClassrooms"]; first: string | null; period: string }) {
+  const [chosen, setChosen] = useState(classes.some((c) => c.classroomId === first) ? first! : classes[0].classroomId);
+  const activity = useApi<Activity>(`/classrooms/${chosen}/activity/student/${studentId}?${period}`);
+  return (
+    <Section title="Activity in class">
+      {classes.length > 1 && (
+        <select aria-label="Class" className={selectClass} value={chosen} onChange={(e) => setChosen(e.target.value)}>
+          {classes.map((c) => <option key={c.classroomId} value={c.classroomId}>{c.name}</option>)}
+        </select>
+      )}
+      <KeepAsync of={activity} rows={2}>
+        {({ metrics: m, timeline, submissions }) => (
+          <div className="space-y-4">
+            <Stats
+              items={[
+                { label: "Time in class", value: plural(m.timeSpentMinutes, "minute") },
+                { label: "Papers handed in", value: String(submissions.length) },
+                { label: "Messages", value: String(m.messagesSent) },
+                { label: "Materials opened", value: String(m.resourcesViewed) },
+              ]}
+            />
+            {timeline.length > 0 && (
+              <ShowMore items={timeline} step={8} noun="entries">
+                {(shown) => (
+                  <ul className="divide-y overflow-hidden rounded-2xl border bg-card">
+                    {shown.map((e) => (
+                      <li key={e.id} className="flex items-baseline justify-between gap-4 px-4 py-3 sm:px-5">
+                        <span>{EVENTS[e.eventType] ?? "Used the class"}</span>
+                        <span className="shrink-0 text-sm text-muted-foreground">{shortDate(e.timestamp)}, {clockTime(e.timestamp)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </ShowMore>
+            )}
+          </div>
+        )}
+      </KeepAsync>
+    </Section>
   );
 }
 

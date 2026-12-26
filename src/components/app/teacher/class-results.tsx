@@ -3,8 +3,9 @@
 import { BarChart3, ChevronRight, LoaderCircle } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { Choices, Notice } from "@/components/app/form";
-import { ActionLink, Async, Empty, Meter, Section, cardClass } from "@/components/app/page";
+import { Notice } from "@/components/app/form";
+import { ActionLink, Empty, Meter, Section, cardClass, rowLinkClass } from "@/components/app/page";
+import { ALL_TIME, KeepAsync, PeriodSelect, useKept } from "@/components/app/period";
 import { Avatar } from "@/components/app/picture";
 import { ScoreTrend } from "@/components/app/score-trend";
 import { Stats } from "@/components/app/stats";
@@ -21,32 +22,38 @@ type Overview = {
   totalAssessments: number;
   avgScore: number;
   completionRate: number;
+  years: number[];
+  subjects: { name: string; avg: number; papers: number }[];
   studentRankings: { id: string; name: string; avg: number; submissions: number; markedCount: number; avatar: string | null }[];
 };
 type Chart = { studentId: string; dataPoints: { date: string; score: number; testTitle: string }[] }[];
 type Topic = { topic: string; subject: string; totalAttempts: number; passCount: number; failCount: number; studentsFailedCount: number };
 type Insight = { id: string; classroomId: string | null; content: string; recommendations: string | null; createdAt: string };
 
-const PERIODS = { "7 days": 7, "30 days": 30, "90 days": 90 } as const;
+/** Below this average a student is listed as needing attention, as on the phone app. */
+const PASS = 50;
 
 /** How a class is doing on the quizzes set for it. */
 export function ClassResults({ classId }: { classId: string }) {
-  const [period, setPeriod] = useState<keyof typeof PERIODS>("30 days");
-  const days = PERIODS[period];
+  const [period, setPeriod] = useState(ALL_TIME);
   const base = `/classrooms/${classId}/analytics`;
-  const overview = useApi<Overview>(`${base}/overview?days=${days}`);
-  const chart = useApi<Chart>(`${base}/students-chart?days=${days}`);
-  const topics = useApi<Topic[]>(`${base}/topics?days=${days}`);
+  const overview = useApi<Overview>(`${base}/overview?${period}`);
+  const chart = useKept(useApi<Chart>(`${base}/students-chart?${period}`));
+  const topics = useKept(useApi<Topic[]>(`${base}/topics?${period}`));
   return (
-    <Async of={overview} rows={4}>
+    <KeepAsync of={overview} rows={4}>
       {(o) => {
         if (!o.studentCount) return <Empty icon={BarChart3} title="No results yet" action={<ActionLink href={`/teacher/classrooms/${classId}?tab=students`}>Add students</ActionLink>}>Results show up once students join and take a quiz.</Empty>;
         if (!o.totalAssessments) return <Empty icon={BarChart3} title="No results yet" action={<ActionLink href={`/teacher/classrooms/${classId}?tab=quizzes`}>Set a quiz</ActionLink>}>Set this class a quiz to see how they do.</Empty>;
         const marked = o.studentRankings.filter((s) => s.markedCount > 0);
         const waiting = o.studentRankings.filter((s) => !s.markedCount);
+        const struggling = marked.filter((s) => s.avg < PASS).reverse();
         return (
           <div className="space-y-8">
-            <Choices label="Period" options={Object.keys(PERIODS) as (keyof typeof PERIODS)[]} value={period} onToggle={setPeriod} />
+            <PeriodSelect years={o.years} value={period} onChange={setPeriod} />
+            {!o.activeStudents && (
+              <p className={cardClass}>{o.years.length ? "Nothing was handed in during this time. Choose All time to see earlier work." : "Nobody has handed in a quiz yet."}</p>
+            )}
             <Stats
               items={[
                 { label: "Class average", value: marked.length ? `${o.avgScore}%` : "No scores yet" },
@@ -55,7 +62,38 @@ export function ClassResults({ classId }: { classId: string }) {
                 { label: "Quizzes set", value: String(o.totalAssessments) },
               ]}
             />
-            {chart.data && <ClassTrend chart={chart.data} />}
+            {struggling.length > 0 && (
+              <Section title="Needs attention">
+                <div className={cn(cardClass, "space-y-3")}>
+                  <p>{struggling.length === 1 ? "One student is" : `${struggling.length} students are`} averaging below {PASS}%.</p>
+                  <ul className="flex flex-wrap gap-2">
+                    {struggling.map((s) => (
+                      <li key={s.id}>
+                        <Link href={`/teacher/students/${s.id}?class=${classId}`} className={cn(rowLinkClass, "flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium")}>
+                          {s.name} <span className="text-muted-foreground tabular-nums">{s.avg}%</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </Section>
+            )}
+            {chart.shown && <ClassTrend chart={chart.shown} />}
+            {o.subjects.length > 1 && (
+              <Section title="Subjects">
+                <ul className={cn(cardClass, "space-y-5")}>
+                  {o.subjects.map((s) => (
+                    <li key={s.name} className="space-y-2">
+                      <div className="flex items-baseline justify-between gap-4">
+                        <span className="font-medium">{s.name}</span>
+                        <span className="text-sm tabular-nums">{s.avg}%, {plural(s.papers, "paper")}</span>
+                      </div>
+                      <Meter value={s.avg} label={`${s.name} average`} />
+                    </li>
+                  ))}
+                </ul>
+              </Section>
+            )}
             <Section title="Students">
               <ul className="divide-y overflow-hidden rounded-2xl border bg-card">
                 {[...marked, ...waiting].map((s) => (
@@ -80,12 +118,12 @@ export function ClassResults({ classId }: { classId: string }) {
                 ))}
               </ul>
             </Section>
-            {!!topics.data?.length && <Topics topics={topics.data} />}
+            {!!topics.shown?.length && <Topics topics={topics.shown} />}
             <ClassInsights classId={classId} ready={marked.length > 0} />
           </div>
         );
       }}
-    </Async>
+    </KeepAsync>
   );
 }
 
@@ -120,13 +158,14 @@ function Topics({ topics }: { topics: Topic[] }) {
     .sort((a, b) => a.right - b.right)
     .slice(0, 10);
   if (!rows.length) return null;
+  const several = new Set(rows.map((t) => t.subject)).size > 1;
   return (
     <Section title="Topics, weakest first">
       <ul className={cn(cardClass, "space-y-5")}>
         {rows.map((t) => (
           <li key={`${t.subject}-${t.topic}`} className="space-y-2">
             <div className="flex items-baseline justify-between gap-4">
-              <span className="min-w-0 font-medium">{t.topic}</span>
+              <span className="min-w-0"><span className="font-medium">{t.topic}</span>{several && <span className="text-sm text-muted-foreground"> {t.subject}</span>}</span>
               <span className="shrink-0 text-sm tabular-nums">{t.right}% correct</span>
             </div>
             <Meter value={t.right} label={`${t.topic}, answers correct`} />

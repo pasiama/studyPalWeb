@@ -67,6 +67,8 @@ export const SUBJECTS = [
 export const QUALIFICATIONS = ["Diploma", "Degree", "Masters", "PhD", "Other"];
 export const EXPERIENCE = ["1-2 years", "3-5 years", "6-10 years", "10+ years"];
 
+export const DIFFICULTY = [{ value: "EASY", label: "Easy" }, { value: "MEDIUM", label: "Medium" }, { value: "HARD", label: "Hard" }, { value: "EXAM_STANDARD", label: "BECE or WASSCE standard" }];
+
 const STATUS: Record<string, string> = { DRAFT: "Draft", PUBLISHED: "Open", ARCHIVED: "Closed" };
 export const quizStatus = (status: string) => STATUS[status] ?? "Open";
 

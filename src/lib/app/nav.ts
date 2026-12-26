@@ -1,6 +1,6 @@
 import {
-  BarChart3, BookOpen, ClipboardList, Coins, FileText, Gift, Home, Library, MessageSquare,
-  NotebookPen, PencilLine, School, Sparkles, Store, Trophy, User, Users, type LucideIcon,
+  BadgeCheck, BarChart3, BookOpen, ClipboardList, Coins, FileText, Gift, Home, Library, MessageSquare,
+  NotebookPen, PencilLine, School, Sparkles, Store, Trophy, User, Users, Video, type LucideIcon,
 } from "lucide-react";
 import type { Area } from "./routes";
 
@@ -51,11 +51,13 @@ export const NAV: Record<Area, { title?: string; items: NavItem[] }[]> = {
         { label: "Quizzes", href: "/teacher/quizzes", icon: ClipboardList, ready: true, tab: true },
         { label: "Lessons", href: "/teacher/lessons", icon: NotebookPen, ready: true },
         { label: "Messages", href: "/teacher/messages", icon: MessageSquare, ready: true },
+        { label: "Live classes", href: "/teacher/live", icon: Video, ready: true },
       ],
     },
     {
       title: "Content",
       items: [
+        { label: "Curriculum notes", href: "/teacher/library", icon: Library, ready: true },
         { label: "Question bank", href: "/teacher/question-bank", icon: BookOpen, ready: true },
         { label: "Past papers", href: "/teacher/past-papers", icon: FileText, ready: true },
         { label: "AI assistant", href: "/teacher/assistant", icon: Sparkles, ready: true },
@@ -73,6 +75,7 @@ export const NAV: Record<Area, { title?: string; items: NavItem[] }[]> = {
       title: "Account",
       items: [
         { label: "AI credits", href: "/teacher/credits", icon: Coins, ready: true },
+        { label: "Plans", href: "/teacher/plans", icon: BadgeCheck, ready: true },
         { label: "Refer and earn", href: "/teacher/referrals", icon: Gift, ready: true },
         { label: "Profile", href: "/teacher/profile", icon: User, ready: true, tab: true },
       ],

@@ -7,6 +7,7 @@ import { Choices, Notice, SubmitButton, TextField } from "@/components/app/form"
 import { Modal } from "@/components/app/modal";
 import { Async, PageHeader, Section, cardClass } from "@/components/app/page";
 import { ProfilePhoto } from "@/components/app/profile-photo";
+import { Security } from "@/components/app/security";
 import { ConnectStudent } from "@/components/app/teacher/connect";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/app/client";
@@ -85,6 +86,7 @@ export default function ProfilePage() {
           <Button variant="outline" className="h-11 rounded-xl px-4" onClick={() => setConnect("code")}>Enter a code</Button>
         </div>
       </Section>
+      <Security />
       <ConnectStudent
         mode={connect}
         onClose={() => setConnect(null)}

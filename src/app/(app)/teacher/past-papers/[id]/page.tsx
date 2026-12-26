@@ -95,7 +95,7 @@ export default function PastPaperPage() {
               <Section title={found.questions.length ? `${plural(found.questions.length, "question")} found` : "No questions found"}>
                 {missing > 0 && !d.importedTestId && (
                   <Notice>
-                    {plural(missing, "question has", "questions have")} no answer in the paper. Students would be marked wrong on multiple choice questions without one, and there is no way to add answers yet.
+                    {plural(missing, "question has", "questions have")} no answer in the paper. Make a quiz, then add the missing answers before you open it to students.
                   </Notice>
                 )}
                 {found.warnings.map((w) => <p key={w} className="text-sm text-muted-foreground">{w}</p>)}

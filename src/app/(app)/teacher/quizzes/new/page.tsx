@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { ApiError, api, errorMessage } from "@/lib/app/client";
 import { plural } from "@/lib/app/format";
 import { waitForQuestions } from "@/lib/app/generation";
-import { type ClassSummary, LEVELS, SUBJECTS, form } from "@/lib/app/teacher";
+import { type ClassSummary, DIFFICULTY, LEVELS, SUBJECTS, form } from "@/lib/app/teacher";
 import { useApi } from "@/lib/app/use-api";
 import { cn } from "@/lib/utils";
 
@@ -30,12 +30,6 @@ const TYPES = [
   { value: "FILL_GAP", label: "Fill in the gap" },
   { value: "SCQ", label: "Short answer" },
   { value: "ESSAY", label: "Essays" },
-];
-const DIFFICULTY = [
-  { value: "EASY", label: "Easy" },
-  { value: "MEDIUM", label: "Medium" },
-  { value: "HARD", label: "Hard" },
-  { value: "EXAM_STANDARD", label: "BECE or WASSCE standard" },
 ];
 const MARKING = [
   { value: "HYBRID", label: "AI suggests a mark and I confirm it" },

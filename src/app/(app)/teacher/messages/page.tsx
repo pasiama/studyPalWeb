@@ -8,6 +8,7 @@ import { Notice, SubmitButton, TextField } from "@/components/app/form";
 import { Modal } from "@/components/app/modal";
 import { Notifications } from "@/components/app/notifications";
 import { Async, Empty, PageHeader, Tabs, cardClass } from "@/components/app/page";
+import { Announce } from "@/components/app/teacher/announce";
 import { StudentPicker } from "@/components/app/teacher/student-picker";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/app/client";
@@ -23,11 +24,12 @@ export default function MessagesPage() {
   const alerts = useSearchParams().get("tab") === "notifications";
   const sent = useApi<Sent[]>("/stream/messages/inbox");
   const [writing, setWriting] = useState(false);
+  const [announcing, setAnnouncing] = useState(false);
   const [notice, setNotice] = useState("");
   const write = <Button className="h-11 rounded-xl px-5 font-semibold" onClick={() => setWriting(true)}>Write a message</Button>;
   return (
     <div className="space-y-6">
-      <PageHeader title="Messages" action={write}>Students read these under Messages on the StudyPal website. To write to a parent, open the student&apos;s page.</PageHeader>
+      <PageHeader title="Messages" action={<div className="flex flex-wrap gap-2">{write}<Button variant="outline" className="h-11 rounded-xl px-4" onClick={() => setAnnouncing(true)}>Announce to classes</Button></div>}>Students read these under Messages on the StudyPal website. To write to a parent, open the student&apos;s page.</PageHeader>
       <Tabs label="Message lists" items={[{ label: "Sent", href: "/teacher/messages", current: !alerts }, { label: "Notifications", href: "/teacher/messages?tab=notifications", current: alerts }]} />
       {notice && <Notice tone="success">{notice}</Notice>}
       {alerts ? (
@@ -55,6 +57,9 @@ export default function MessagesPage() {
           }
         </Async>
       )}
+      <Modal open={announcing} onClose={() => setAnnouncing(false)} title="Announce to classes" description="Everyone in the classes you choose will see it.">
+        <Announce onDone={(said) => { setAnnouncing(false); setNotice(said); }} />
+      </Modal>
       <Modal open={writing} onClose={() => setWriting(false)} title="Write a message">
         <Compose
           onDone={(count) => {
