@@ -1,0 +1,143 @@
+"use client";
+
+import { Megaphone } from "lucide-react";
+import { useState } from "react";
+import { useAuth } from "@/components/app/auth-provider";
+import { Notice } from "@/components/app/form";
+import { Async, Empty, cardClass } from "@/components/app/page";
+import { Avatar } from "@/components/app/picture";
+import { type Reaction, Reactions } from "@/components/app/reactions";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { api, errorMessage } from "@/lib/app/client";
+import { ago } from "@/lib/app/format";
+import { useApi } from "@/lib/app/use-api";
+import { useSocket } from "@/lib/app/use-socket";
+import { cn } from "@/lib/utils";
+
+type Item = {
+  id: string;
+  classroomId: string;
+  visibility: string;
+  actorName: string;
+  actorRole: string;
+  content: string;
+  createdAt: string;
+  reactions: Reaction[];
+  replies?: Item[];
+};
+const EMOJI = ["👍", "❤️", "😮", "🔥", "🎉", "✅"];
+
+export function ClassStream({ classId }: { classId: string }) {
+  const stream = useApi<Item[]>(`/stream/classrooms/${classId}/student`);
+  const [error, setError] = useState("");
+
+  useSocket(
+    classId,
+    (s) => s.emit("join-classroom", { classroomId: classId }),
+    {
+      // The channel also carries items meant for the teacher, so only act on ours, and read them from the API.
+      "stream-item": (item: Item) => {
+        if (item.classroomId === classId && item.visibility === "ALL_STUDENTS") stream.reload();
+      },
+    },
+    (s) => s.emit("leave-classroom", { classroomId: classId }),
+  );
+
+  const react = async (item: Item, emoji: string, mine: boolean) => {
+    setError("");
+    try {
+      await api(`/stream/react/${item.id}`, { method: mine ? "DELETE" : "POST", body: { emoji } });
+      stream.reload();
+    } catch (e) {
+      setError(errorMessage(e));
+    }
+  };
+
+  return (
+    <div className="max-w-3xl space-y-4">
+      {error && <Notice>{error}</Notice>}
+      <Async of={stream}>
+        {(items) =>
+          items.length ? (
+            <ul className="space-y-4">
+              {items.map((item) => <Post key={item.id} item={item} classId={classId} onReact={react} onReplied={stream.reload} />)}
+            </ul>
+          ) : (
+            <Empty icon={Megaphone} title="Nothing posted yet">Announcements from your teacher will show up here.</Empty>
+          )
+        }
+      </Async>
+    </div>
+  );
+}
+
+function Byline({ item }: { item: Item }) {
+  return (
+    <p className="text-sm">
+      <span className="font-semibold">{item.actorName}</span>
+      <span className="text-muted-foreground">{item.actorRole === "teacher" ? ", teacher" : ""}, {ago(item.createdAt)}</span>
+    </p>
+  );
+}
+
+function Post({
+  item,
+  classId,
+  onReact,
+  onReplied,
+}: {
+  item: Item;
+  classId: string;
+  onReact: (item: Item, emoji: string, mine: boolean) => void;
+  onReplied: () => void;
+}) {
+  const { user } = useAuth();
+  const [text, setText] = useState("");
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+  return (
+    <li className={cn(cardClass, "space-y-4")}>
+      <div className="flex gap-3">
+        <Avatar name={item.actorName} />
+        <div className="min-w-0 flex-1 space-y-1">
+          <Byline item={item} />
+          <p className="break-words whitespace-pre-line">{item.content}</p>
+        </div>
+      </div>
+      <Reactions reactions={item.reactions} choices={EMOJI} userId={user!.id} onToggle={(emoji, mine) => onReact(item, emoji, mine)} />
+      {!!item.replies?.length && (
+        <ul className="space-y-3 border-l-2 pl-4">
+          {item.replies.map((r) => (
+            <li key={r.id}>
+              <Byline item={r} />
+              <p className="break-words whitespace-pre-line">{r.content}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+      <form
+        className="flex gap-2"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          if (!text.trim()) return;
+          setSending(true);
+          setError("");
+          try {
+            await api(`/stream/classrooms/${classId}/comment`, { method: "POST", body: { content: text.trim(), replyToId: item.id } });
+            setText("");
+            onReplied();
+          } catch (err) {
+            setError(errorMessage(err));
+          } finally {
+            setSending(false);
+          }
+        }}
+      >
+        <Input aria-label={`Reply to ${item.actorName}`} placeholder="Write a reply" value={text} onChange={(e) => setText(e.target.value)} className="h-10 rounded-full bg-background px-4 text-base" />
+        <Button type="submit" variant="outline" disabled={sending || !text.trim()} className="h-10 rounded-full px-4">Reply</Button>
+      </form>
+      {error && <Notice>{error}</Notice>}
+    </li>
+  );
+}

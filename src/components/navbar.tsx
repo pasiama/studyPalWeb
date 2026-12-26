@@ -46,7 +46,7 @@ export const Navbar = () => {
         </Link>
 
         {/* Desktop Links */}
-        <div className="hidden md:flex items-center gap-8">
+        <div className="hidden lg:flex items-center gap-6 xl:gap-8">
           {navLinks.map((link) => (
             <Link
               key={link.name}
@@ -59,17 +59,29 @@ export const Navbar = () => {
         </div>
 
         {/* CTA Buttons & Theme Toggle */}
-        <div className="hidden md:flex items-center gap-4">
+        <div className="hidden lg:flex items-center gap-2 xl:gap-4">
           <ThemeToggle />
           <Link href="/waitlist">
             <button className="text-sm font-medium text-foreground px-4 py-2 rounded-lg hover:bg-secondary transition-colors">
               Get Started
             </button>
           </Link>
+          <Link
+            href="/login"
+            className="text-sm font-medium text-foreground px-4 py-2 rounded-lg hover:bg-secondary transition-colors"
+          >
+            Log in
+          </Link>
+          <Link
+            href="/register"
+            className="bg-primary text-primary-foreground text-sm font-bold px-5 py-2.5 rounded-xl hover:bg-primary/85 transition-colors"
+          >
+            Sign up
+          </Link>
           <button
             disabled
             title="Coming Soon"
-            className="bg-primary/40 text-background text-sm font-bold px-5 py-2.5 rounded-xl opacity-50 cursor-not-allowed shadow-lg shadow-primary/10"
+            className="hidden xl:block bg-primary/40 text-background text-sm font-bold px-5 py-2.5 rounded-xl opacity-50 cursor-not-allowed shadow-lg shadow-primary/10"
           >
             Download App
           </button>
@@ -77,7 +89,7 @@ export const Navbar = () => {
 
         {/* Mobile Menu Toggle */}
         <button
-          className="md:hidden text-foreground p-2"
+          className="lg:hidden text-foreground p-2"
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
         >
           {isMobileMenuOpen ? <X /> : <Menu />}
@@ -91,7 +103,7 @@ export const Navbar = () => {
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
-            className="absolute top-full left-0 right-0 bg-background border-b border-border p-6 md:hidden flex flex-col gap-6 shadow-xl"
+            className="absolute top-full left-0 right-0 bg-background border-b border-border p-6 lg:hidden flex flex-col gap-6 shadow-xl"
           >
             {navLinks.map((link) => (
               <Link
@@ -112,6 +124,18 @@ export const Navbar = () => {
                 <button className="w-full py-3 text-foreground border border-border rounded-xl">
                   Get Started
                 </button>
+              </Link>
+              <Link
+                href="/login"
+                className="w-full py-3 text-center text-foreground border border-border rounded-xl"
+              >
+                Log in
+              </Link>
+              <Link
+                href="/register"
+                className="w-full py-3 text-center bg-primary text-primary-foreground font-bold rounded-xl"
+              >
+                Sign up
               </Link>
               <button
                 disabled
