@@ -166,7 +166,7 @@ export function ResetFlow() {
         <AuthHeading title="Enter your code">
           If there&apos;s an account for{" "}
           <span className="font-semibold whitespace-nowrap text-foreground">{sentTo}</span>, we&apos;ve sent it a 6-digit
-          code. It lasts 5 minutes.
+          code. {target.includes("@") ? "Check your email." : "Check your texts and your email."} It lasts 5 minutes.
         </AuthHeading>
         <OtpInput value={code} onChange={setCode} onComplete={verify} disabled={pending} invalid={!!error} />
         {error && <Notice>{error}</Notice>}
