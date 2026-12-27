@@ -1,0 +1,66 @@
+import { API_URL } from "./config";
+import type { Area } from "./routes";
+import { CLASSES } from "./syllabus";
+
+/** StudyPal's own lessons, as `/notes` returns them. Only teachers get `status` and `teacher`. */
+export type NotesSubject = { slug: string; name: string; classes: { number: number; name: string; lessons: number }[] };
+export type LessonStatus = "review" | "published";
+export type LessonSummary = { id: string; title: string; intro: string; minutes: number; status?: LessonStatus };
+export type Course = {
+  slug: string;
+  name: string;
+  classNumber: number;
+  className: string;
+  strands: { number: number; title: string; topics: { number: number; title: string; lessons: LessonSummary[] }[] }[];
+};
+
+export type Block =
+  | { type: "text" | "heading"; text: string }
+  | { type: "list"; ordered?: boolean; items: string[] }
+  | { type: "table"; caption?: string; head: string[]; rows: string[][] }
+  | { type: "figure"; src: string; alt: string; caption: string; credit?: string; creditUrl?: string; width: number; height: number; photo?: boolean }
+  | { type: "callout"; kind: "think" | "careful" | "life" | "remember"; title: string; text: string }
+  | { type: "activity"; title: string; need: string[]; steps: string[]; see: string; why: string; safety?: string }
+  | { type: "example"; title: string; question: string; steps: string[]; answer: string };
+
+export type LessonQuestion = { q: string; options: string[]; answer: number; why: string } | { q: string; options?: undefined; answer: string };
+export type TeacherGuide = {
+  code: string;
+  indicator: string;
+  at: string;
+  start: string;
+  plan: [string, string][];
+  watch: string[];
+  support: string;
+  stretch: string;
+  noKit?: string;
+};
+export type NotesLesson = {
+  id: string;
+  title: string;
+  intro: string;
+  minutes: number;
+  subject: string;
+  class: number;
+  subjectName: string;
+  className: string;
+  strandTitle: string;
+  topicTitle: string;
+  blocks: Block[];
+  words: { term: string; meaning: string }[];
+  questions: LessonQuestion[];
+  previous: { id: string; title: string } | null;
+  next: { id: string; title: string } | null;
+  status?: LessonStatus;
+  teacher?: TeacherGuide;
+};
+export type Review = { id: string; verdict: "GOOD" | "CHANGE"; comment: string; updatedAt: string; by: string; school: string | null; mine: boolean };
+
+export const noteFigureUrl = (src: string) => `${API_URL}/notes/figures/${src}`;
+export const courseHref = (area: Area, subject: string, cls: number) => `/${area}/library/course/${subject}/${cls}`;
+
+/** Basic 7, 8 or 9 from a profile's class, such as "JHS1", "JHS 2" or "Basic 9". */
+export function classOf(value: string | null | undefined): number | null {
+  const n = Number(value?.match(/\d+/)?.[0]);
+  return CLASSES.includes(n) ? n : n >= 1 && n <= 3 && !/SHS/i.test(value ?? "") ? n + 6 : null;
+}

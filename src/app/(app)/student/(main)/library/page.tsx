@@ -6,7 +6,8 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Choices } from "@/components/app/form";
 import { Subjects } from "@/components/app/library/subjects";
-import { ActionLink, Async, Empty, PageHeader, SearchField, Tabs, cardClass, rowLinkClass, selectClass } from "@/components/app/page";
+import { LessonSubjects } from "@/components/app/notes/subjects";
+import { ActionLink, Async, Empty, PageHeader, SearchField, Section, Tabs, cardClass, rowLinkClass, selectClass } from "@/components/app/page";
 import { lessonHref, plural } from "@/lib/app/format";
 import { useApi } from "@/lib/app/use-api";
 import { cn } from "@/lib/utils";
@@ -34,7 +35,16 @@ export default function LibraryPage() {
           { label: "AI lessons", href: "/student/library?tab=ai", current: ai },
         ]}
       />
-      {ai ? <AiLessons /> : <Subjects area="student" />}
+      {ai ? (
+        <AiLessons />
+      ) : (
+        <>
+          <LessonSubjects area="student" />
+          <Section title="Topic notes">
+            <Subjects area="student" />
+          </Section>
+        </>
+      )}
     </div>
   );
 }

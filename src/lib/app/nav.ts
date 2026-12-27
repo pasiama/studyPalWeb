@@ -58,7 +58,7 @@ export const NAV: Record<Area, { title?: string; items: NavItem[] }[]> = {
       title: "Content",
       items: [
         { label: "Syllabus", href: "/teacher/syllabus", icon: BookOpenCheck, ready: true },
-        { label: "Curriculum notes", href: "/teacher/library", icon: Library, ready: true },
+        { label: "Lesson notes", href: "/teacher/library", icon: Library, ready: true },
         { label: "Question bank", href: "/teacher/question-bank", icon: BookOpen, ready: true },
         { label: "Past papers", href: "/teacher/past-papers", icon: FileText, ready: true },
         { label: "AI assistant", href: "/teacher/assistant", icon: Sparkles, ready: true },
