@@ -1,8 +1,8 @@
 import { FlaskConical, Lightbulb, PinIcon, Sprout, TriangleAlert } from "lucide-react";
-import { Picture } from "@/components/app/picture";
 import { RichText } from "@/components/app/rich-text";
-import { noteFigureUrl, type Block } from "@/lib/app/notes";
+import { type Block } from "@/lib/app/notes";
 import { cn } from "@/lib/utils";
+import { LessonFigure, SolutionSteps } from "./solution";
 
 /** Markdown joins single line breaks; the lessons mean them. */
 const lines = (s: string) => s.replace(/([^\n])\n(?!\n)/g, "$1  \n");
@@ -25,7 +25,7 @@ function LessonTable({ block }: { block: Extract<Block, { type: "table" }> }) {
       <table className="w-full text-left text-base">
         {block.caption && <caption className="border-b bg-muted px-4 py-3 text-left font-semibold">{block.caption}</caption>}
         <thead>
-          <tr className="border-b">{block.head.map((h, i) => <th key={i} scope="col" className="min-w-24 px-4 py-2.5 align-bottom font-semibold">{h}</th>)}</tr>
+          <tr className="border-b">{block.head.map((h, i) => <th key={i} scope="col" className="min-w-24 px-4 py-2.5 align-bottom font-semibold"><RichText text={h} inline /></th>)}</tr>
         </thead>
         <tbody>
           {block.rows.map((r, i) => (
@@ -50,17 +50,7 @@ export function LessonBlock({ block: b }: { block: Block }) {
     case "table":
       return <LessonTable block={b} />;
     case "figure":
-      return (
-        <figure className="space-y-2">
-          <a href={noteFigureUrl(b.src)} target="_blank" rel="noreferrer" title="Open the picture full size" className={cn("block overflow-hidden rounded-2xl border bg-white outline-none focus-visible:ring-3 focus-visible:ring-ring/50", !b.photo && "p-3")}>
-            <Picture src={noteFigureUrl(b.src)} alt={b.alt} className="h-auto w-full" style={{ aspectRatio: `${b.width} / ${b.height}` }} />
-          </a>
-          <figcaption className="text-base text-muted-foreground">
-            {b.caption}
-            {b.credit && <> <span className="text-sm">Photo: {b.creditUrl ? <a href={b.creditUrl} target="_blank" rel="noreferrer" className="underline underline-offset-2">{b.credit}</a> : b.credit}</span></>}
-          </figcaption>
-        </figure>
-      );
+      return <LessonFigure figure={b} />;
     case "callout": {
       const { icon: Icon, box } = CALLOUTS[b.kind];
       return (
@@ -75,8 +65,11 @@ export function LessonBlock({ block: b }: { block: Block }) {
         <section className="space-y-3 rounded-2xl bg-muted p-5">
           <h3 className="font-display text-lg font-semibold">{b.title}</h3>
           <RichText text={b.question} />
-          <List items={b.steps} ordered />
-          <p><span className="font-semibold">Answer: </span><RichText text={b.answer} inline /></p>
+          {b.figure && <LessonFigure figure={b.figure} />}
+          <h4 className="font-semibold">Solution</h4>
+          <SolutionSteps steps={b.steps} />
+          {b.solutionFigure && <LessonFigure figure={b.solutionFigure} />}
+          <p className="border-t pt-3"><span className="font-semibold">Answer: </span><RichText text={b.answer} inline /></p>
         </section>
       );
     case "activity":

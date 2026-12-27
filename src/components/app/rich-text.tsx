@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 // The maths and markdown code is large, so it only loads when some text needs it.
 const Content = dynamic(() => import("./rich-text-content"));
 
-const needsFormatting = (s: string) => /[\\$*_~`#<>|[\]&]|^\s*([-+]|\d+[.)])\s|\n\s*([-+]|\d+[.)])\s|https?:/.test(s);
+const needsFormatting = (s: string) => /[\\$*_~`#<>|[\]&⁄¦]|^\s*([-+]|\d+[.)])\s|\n\s*([-+]|\d+[.)])\s|https?:/.test(s);
 
 /** Text written in markdown, with LaTeX and underlining, as used in questions and lessons. */
 export function RichText({ text, inline, className }: { text: string | null | undefined; inline?: boolean; className?: string }) {

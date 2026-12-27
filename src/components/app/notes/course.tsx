@@ -3,6 +3,7 @@
 import { BookOpen, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { RichText } from "@/components/app/rich-text";
 import { Async, Empty, PageHeader, Section, Tabs, cardClass, rowLinkClass } from "@/components/app/page";
 import { courseHref, type Course } from "@/lib/app/notes";
 import type { Area } from "@/lib/app/routes";
@@ -33,7 +34,7 @@ export function CourseLessons({ area }: { area: Area }) {
                             <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary font-display font-bold text-primary-foreground tabular-nums">{i + 1}</span>
                             <span className="min-w-0 flex-1 space-y-1">
                               <span className="block font-display text-lg leading-snug font-semibold">{l.title}</span>
-                              <span className="block text-sm text-muted-foreground">{l.intro}</span>
+                              <span className="block text-sm text-muted-foreground"><RichText text={l.intro} inline /></span>
                               {l.status === "review" && <span className="block text-sm font-medium text-brand-ink">Waiting for review. Students can&apos;t see it yet.</span>}
                             </span>
                             <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />
