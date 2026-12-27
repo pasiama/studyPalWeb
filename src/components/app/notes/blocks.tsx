@@ -30,7 +30,7 @@ function LessonTable({ block }: { block: Extract<Block, { type: "table" }> }) {
         <tbody>
           {block.rows.map((r, i) => (
             <tr key={i} className="border-b last:border-0">
-              {r.map((c, k) => (k === 0 ? <th key={k} scope="row" className="px-4 py-2.5 align-top font-medium">{c}</th> : <td key={k} className="px-4 py-2.5 align-top">{c}</td>))}
+              {r.map((c, k) => (k === 0 ? <th key={k} scope="row" className="px-4 py-2.5 align-top font-medium"><RichText text={c} inline /></th> : <td key={k} className="px-4 py-2.5 align-top"><RichText text={c} inline /></td>))}
             </tr>
           ))}
         </tbody>
@@ -76,19 +76,19 @@ export function LessonBlock({ block: b }: { block: Block }) {
           <h3 className="font-display text-lg font-semibold">{b.title}</h3>
           <RichText text={b.question} />
           <List items={b.steps} ordered />
-          <p><span className="font-semibold">Answer: </span>{b.answer}</p>
+          <p><span className="font-semibold">Answer: </span><RichText text={b.answer} inline /></p>
         </section>
       );
     case "activity":
       return (
         <section className="space-y-4 rounded-2xl border bg-card p-5">
           <h3 className="flex items-center gap-2 font-display text-xl font-semibold"><FlaskConical className="size-5 shrink-0 text-brand-ink" aria-hidden />Try it: {b.title}</h3>
-          {b.safety && <p className="rounded-xl bg-destructive/10 px-4 py-3"><span className="font-semibold">Stay safe. </span>{b.safety}</p>}
+          {b.safety && <p className="rounded-xl bg-destructive/10 px-4 py-3"><span className="font-semibold">Stay safe. </span><RichText text={b.safety} inline /></p>}
           <div className="space-y-2"><h4 className="font-semibold">You need</h4><List items={b.need} /></div>
           <div className="space-y-2"><h4 className="font-semibold">What to do</h4><List items={b.steps} ordered /></div>
           <details>
             <summary className="w-fit cursor-pointer rounded-sm font-semibold text-brand-ink focus-visible:outline-2 focus-visible:outline-ring">What should happen, and why?</summary>
-            <div className="mt-3 space-y-2 border-l-4 border-primary pl-4"><p>{b.see}</p><p>{b.why}</p></div>
+            <div className="mt-3 space-y-2 border-l-4 border-primary pl-4"><p><RichText text={b.see} inline /></p><p><RichText text={b.why} inline /></p></div>
           </details>
         </section>
       );
