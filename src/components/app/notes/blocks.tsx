@@ -1,0 +1,96 @@
+import { FlaskConical, Lightbulb, PinIcon, Sprout, TriangleAlert } from "lucide-react";
+import { Picture } from "@/components/app/picture";
+import { RichText } from "@/components/app/rich-text";
+import { noteFigureUrl, type Block } from "@/lib/app/notes";
+import { cn } from "@/lib/utils";
+
+/** Markdown joins single line breaks; the lessons mean them. */
+const lines = (s: string) => s.replace(/([^\n])\n(?!\n)/g, "$1  \n");
+
+const List = ({ items, ordered }: { items: string[]; ordered?: boolean }) => {
+  const Tag = ordered ? "ol" : "ul";
+  return <Tag className={cn("space-y-1.5 pl-6", ordered ? "list-decimal" : "list-disc")}>{items.map((x, i) => <li key={i}><RichText text={x} inline /></li>)}</Tag>;
+};
+
+const CALLOUTS = {
+  think: { icon: Lightbulb, box: "bg-primary/15" },
+  careful: { icon: TriangleAlert, box: "bg-destructive/10" },
+  life: { icon: Sprout, box: "bg-success/10" },
+  remember: { icon: PinIcon, box: "border-2 border-primary" },
+};
+
+function LessonTable({ block }: { block: Extract<Block, { type: "table" }> }) {
+  return (
+    <div className="overflow-x-auto rounded-2xl border" tabIndex={0} role="region" aria-label={block.caption ?? "Table"}>
+      <table className="w-full text-left text-base">
+        {block.caption && <caption className="border-b bg-muted px-4 py-3 text-left font-semibold">{block.caption}</caption>}
+        <thead>
+          <tr className="border-b">{block.head.map((h, i) => <th key={i} scope="col" className="min-w-24 px-4 py-2.5 align-bottom font-semibold">{h}</th>)}</tr>
+        </thead>
+        <tbody>
+          {block.rows.map((r, i) => (
+            <tr key={i} className="border-b last:border-0">
+              {r.map((c, k) => (k === 0 ? <th key={k} scope="row" className="px-4 py-2.5 align-top font-medium">{c}</th> : <td key={k} className="px-4 py-2.5 align-top">{c}</td>))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export function LessonBlock({ block: b }: { block: Block }) {
+  switch (b.type) {
+    case "text":
+      return <RichText text={b.text} />;
+    case "heading":
+      return <h2 className="pt-4 font-display text-2xl font-semibold text-balance">{b.text}</h2>;
+    case "list":
+      return <List items={b.items} ordered={b.ordered} />;
+    case "table":
+      return <LessonTable block={b} />;
+    case "figure":
+      return (
+        <figure className="space-y-2">
+          <a href={noteFigureUrl(b.src)} target="_blank" rel="noreferrer" title="Open the picture full size" className={cn("block overflow-hidden rounded-2xl border bg-white outline-none focus-visible:ring-3 focus-visible:ring-ring/50", !b.photo && "p-3")}>
+            <Picture src={noteFigureUrl(b.src)} alt={b.alt} className="h-auto w-full" style={{ aspectRatio: `${b.width} / ${b.height}` }} />
+          </a>
+          <figcaption className="text-base text-muted-foreground">
+            {b.caption}
+            {b.credit && <> <span className="text-sm">Photo: {b.creditUrl ? <a href={b.creditUrl} target="_blank" rel="noreferrer" className="underline underline-offset-2">{b.credit}</a> : b.credit}</span></>}
+          </figcaption>
+        </figure>
+      );
+    case "callout": {
+      const { icon: Icon, box } = CALLOUTS[b.kind];
+      return (
+        <aside className={cn("space-y-2 rounded-2xl p-5", box)}>
+          <h3 className="flex items-center gap-2 font-display text-lg font-semibold"><Icon className="size-5 shrink-0" aria-hidden />{b.title}</h3>
+          <RichText text={lines(b.text)} />
+        </aside>
+      );
+    }
+    case "example":
+      return (
+        <section className="space-y-3 rounded-2xl bg-muted p-5">
+          <h3 className="font-display text-lg font-semibold">{b.title}</h3>
+          <RichText text={b.question} />
+          <List items={b.steps} ordered />
+          <p><span className="font-semibold">Answer: </span>{b.answer}</p>
+        </section>
+      );
+    case "activity":
+      return (
+        <section className="space-y-4 rounded-2xl border bg-card p-5">
+          <h3 className="flex items-center gap-2 font-display text-xl font-semibold"><FlaskConical className="size-5 shrink-0 text-brand-ink" aria-hidden />Try it: {b.title}</h3>
+          {b.safety && <p className="rounded-xl bg-destructive/10 px-4 py-3"><span className="font-semibold">Stay safe. </span>{b.safety}</p>}
+          <div className="space-y-2"><h4 className="font-semibold">You need</h4><List items={b.need} /></div>
+          <div className="space-y-2"><h4 className="font-semibold">What to do</h4><List items={b.steps} ordered /></div>
+          <details>
+            <summary className="w-fit cursor-pointer rounded-sm font-semibold text-brand-ink focus-visible:outline-2 focus-visible:outline-ring">What should happen, and why?</summary>
+            <div className="mt-3 space-y-2 border-l-4 border-primary pl-4"><p>{b.see}</p><p>{b.why}</p></div>
+          </details>
+        </section>
+      );
+  }
+}
