@@ -14,16 +14,19 @@ export type Course = {
   strands: { number: number; title: string; topics: { number: number; title: string; lessons: LessonSummary[] }[] }[];
 };
 
+export type Figure = { type: "figure"; src: string; alt: string; caption: string; credit?: string; creditUrl?: string; width: number; height: number; photo?: boolean };
+/** How a question is solved. In a step, each line after the first is a line of working, such as "12 ÷ 4 = 3". */
+export type Working = { figure?: Figure; steps?: string[]; solutionFigure?: Figure };
 export type Block =
   | { type: "text" | "heading"; text: string }
   | { type: "list"; ordered?: boolean; items: string[] }
   | { type: "table"; caption?: string; head: string[]; rows: string[][] }
-  | { type: "figure"; src: string; alt: string; caption: string; credit?: string; creditUrl?: string; width: number; height: number; photo?: boolean }
+  | Figure
   | { type: "callout"; kind: "think" | "careful" | "life" | "remember"; title: string; text: string }
   | { type: "activity"; title: string; need: string[]; steps: string[]; see: string; why: string; safety?: string }
-  | { type: "example"; title: string; question: string; steps: string[]; answer: string };
+  | ({ type: "example"; title: string; question: string; steps: string[]; answer: string } & Working);
 
-export type LessonQuestion = { q: string; options: string[]; answer: number; why: string } | { q: string; options?: undefined; answer: string };
+export type LessonQuestion = ({ q: string; options: string[]; answer: number; why: string } | { q: string; options?: undefined; answer: string }) & Working;
 export type TeacherGuide = {
   code: string;
   indicator: string;

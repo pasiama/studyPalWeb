@@ -11,6 +11,7 @@ import type { Area } from "@/lib/app/routes";
 import { useApi } from "@/lib/app/use-api";
 import { cn } from "@/lib/utils";
 import { LessonBlock } from "./blocks";
+import { LessonFigure, SolutionSteps } from "./solution";
 import { LessonReviews, TeachingGuide } from "./teacher";
 
 export function LessonPage({ area }: { area: Area }) {
@@ -23,7 +24,7 @@ export function LessonPage({ area }: { area: Area }) {
     <Async of={lesson} rows={6} notFound="This lesson isn't available.">
       {(l) => (
         <div className="space-y-6">
-          <PageHeader title={l.title} back={{ href: courseHref(area, subject, Number(cls)), label: `${l.subjectName}, ${l.className}` }}>{l.intro}</PageHeader>
+          <PageHeader title={l.title} back={{ href: courseHref(area, subject, Number(cls)), label: `${l.subjectName}, ${l.className}` }}><RichText text={l.intro} inline /></PageHeader>
           {l.teacher && (
             <Tabs
               label="Lesson views"
@@ -58,13 +59,17 @@ function LessonBody({ lesson: l, area }: { lesson: NotesLesson; area: Area }) {
         <h2 className="font-display text-2xl font-semibold">Check yourself</h2>
         <p className="text-muted-foreground">Try each one on your own before you look at the answer.</p>
         <ol className="space-y-4">
-          {l.questions.map((q, i) =>
-            q.options ? (
-              <QuickQuestion key={i} n={i + 1} question={q.q} options={q.options.map((o, k): [string, string] => ["ABCDE"[k], o])} correct={"ABCDE"[q.answer]} explanation={q.why} />
+          {l.questions.map((q, i) => {
+            const more = {
+              picture: q.figure && <LessonFigure figure={q.figure} />,
+              solution: q.steps && <><SolutionSteps steps={q.steps} />{q.solutionFigure && <LessonFigure figure={q.solutionFigure} />}</>,
+            };
+            return q.options ? (
+              <QuickQuestion key={i} n={i + 1} question={q.q} options={q.options.map((o, k): [string, string] => ["ABCDE"[k], o])} correct={"ABCDE"[q.answer]} explanation={q.why} {...more} />
             ) : (
-              <RevealQuestion key={i} n={i + 1} question={q.q} answer={q.answer} />
-            ),
-          )}
+              <RevealQuestion key={i} n={i + 1} question={q.q} answer={q.answer} {...more} />
+            );
+          })}
         </ol>
       </section>
 
