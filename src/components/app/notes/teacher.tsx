@@ -3,6 +3,7 @@
 import { MessageSquare } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { RichText } from "@/components/app/rich-text";
 import { Async, Empty, cardClass } from "@/components/app/page";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/app/client";
@@ -27,16 +28,16 @@ export function TeachingGuide({ lesson, guide: g }: { lesson: NotesLesson; guide
         <p className="font-medium">{g.indicator}</p>
         <Link href={`/teacher/syllabus/${lesson.subject}?class=${lesson.class}&at=${g.at}`} className="mt-2 inline-block font-semibold text-brand-ink underline underline-offset-4">Open in the syllabus</Link>
       </div>
-      <Part title="How to start"><p>{g.start}</p></Part>
+      <Part title="How to start"><p><RichText text={g.start} inline /></p></Part>
       <Part title={`Lesson plan, ${lesson.minutes} minutes`}>
         <ol className="divide-y rounded-2xl border">
-          {g.plan.map(([time, what], i) => <li key={i} className="flex gap-4 px-4 py-3"><span className="w-16 shrink-0 font-semibold tabular-nums">{time}</span><span>{what}</span></li>)}
+          {g.plan.map(([time, what], i) => <li key={i} className="flex gap-4 px-4 py-3"><span className="w-16 shrink-0 font-semibold tabular-nums">{time}</span><RichText text={what} inline /></li>)}
         </ol>
       </Part>
-      <Part title="Mistakes to watch for"><ul className="list-disc space-y-2 pl-6">{g.watch.map((w, i) => <li key={i}>{w}</li>)}</ul></Part>
-      <Part title="For learners who need more help"><p>{g.support}</p></Part>
-      <Part title="For learners who finish early"><p>{g.stretch}</p></Part>
-      {g.noKit && <Part title="If you don't have the materials"><p>{g.noKit}</p></Part>}
+      <Part title="Mistakes to watch for"><ul className="list-disc space-y-2 pl-6">{g.watch.map((w, i) => <li key={i}><RichText text={w} inline /></li>)}</ul></Part>
+      <Part title="For learners who need more help"><p><RichText text={g.support} inline /></p></Part>
+      <Part title="For learners who finish early"><p><RichText text={g.stretch} inline /></p></Part>
+      {g.noKit && <Part title="If you don't have the materials"><p><RichText text={g.noKit} inline /></p></Part>}
     </div>
   );
 }

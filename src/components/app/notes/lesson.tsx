@@ -3,6 +3,7 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
+import { RichText } from "@/components/app/rich-text";
 import { Async, PageHeader, Tabs, cardClass, rowLinkClass } from "@/components/app/page";
 import { QuickQuestion, RevealQuestion } from "@/components/app/student/quick-question";
 import { courseHref, type NotesLesson } from "@/lib/app/notes";
@@ -49,7 +50,7 @@ function LessonBody({ lesson: l, area }: { lesson: NotesLesson; area: Area }) {
       <section className="space-y-4 pt-4">
         <h2 className="font-display text-2xl font-semibold">Key words</h2>
         <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
-          {l.words.map((w) => <div key={w.term}><dt className="font-semibold">{w.term}</dt><dd>{w.meaning}</dd></div>)}
+          {l.words.map((w) => <div key={w.term}><dt className="font-semibold">{w.term}</dt><dd><RichText text={w.meaning} inline /></dd></div>)}
         </dl>
       </section>
 
