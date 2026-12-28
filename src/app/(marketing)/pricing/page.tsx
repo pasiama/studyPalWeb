@@ -1,32 +1,35 @@
-import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
-import { PricingHero } from "@/sections/pricing-page/hero";
-import { ComparisonTable } from "@/sections/pricing-page/comparison";
-import { WhyUpgrade } from "@/sections/pricing-page/why-upgrade";
-import { PaymentMethods } from "@/sections/pricing-page/payments";
-import { ReferralDiscount } from "@/sections/pricing-page/referral-discount";
-import { PricingFAQ } from "@/sections/pricing-page/faq";
+import { Navbar } from "@/components/navbar";
 import { CTASection } from "@/sections/cta";
+import { Calculator } from "@/sections/site/calculator";
+import { Faq, PageTop } from "@/sections/site/ui";
 
 export const metadata = {
-  title: "Pricing | Simple Plans for Powerful Learning | StudyPal",
-  description: "Choose the right StudyPal plan for your learning journey. Flexible subscription plans for students, parents, teachers, and schools in Ghana.",
+  title: "Pricing | StudyPal",
+  description: "StudyPal runs on AI credits, from GH₵5. Pay for the explanations and essay marking you use, with no monthly bill.",
 };
+
+const FAQ: [string, string][] = [
+  ["What uses credits?", "Only the AI: explaining a question, marking an essay, drafting a quiz or lesson note, and similar help. The price in credits is the same for everyone."],
+  ["How many credits do I start with?", "Students start with 50, teachers with 100 and parents with 30."],
+  ["Do I pay twice for the same explanation?", "No. Once you've unlocked the explanation for a question, it stays yours."],
+  ["How do I pay?", "By mobile money or card, through Paystack."],
+  ["Is there a plan for schools?", "We'd like to talk to you about it. Send us a message from the contact page."],
+];
 
 export default function PricingPage() {
   return (
-    <main className="min-h-screen bg-background text-foreground transition-colors duration-300">
+    <>
       <Navbar />
-      <PricingHero />
-      <div className="flex flex-col gap-24 py-12">
-        <WhyUpgrade />
-        <ComparisonTable />
-        <PaymentMethods />
-        <ReferralDiscount />
-        <PricingFAQ />
-      </div>
-      <CTASection />
+      <main>
+        <PageTop title="No subscription. Just credits, from GH₵5.">
+          <p>You pay when you ask the AI for help, and only then. Everybody gets some credits to start with.</p>
+        </PageTop>
+        <Calculator />
+        <Faq title="About paying" items={FAQ} />
+        <CTASection />
+      </main>
       <Footer />
-    </main>
+    </>
   );
 }

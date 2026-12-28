@@ -1,28 +1,35 @@
-import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
-import { ContactHero } from "@/sections/contact-page/hero";
-import { ContactOptions } from "@/sections/contact-page/options";
+import { Navbar } from "@/components/navbar";
 import { ContactForm } from "@/sections/contact-page/form";
-import { SocialSection } from "@/sections/contact-page/social";
-import { ContactFAQ } from "@/sections/contact-page/faq";
+import { Faq, PageTop } from "@/sections/site/ui";
 
 export const metadata = {
-  title: "Contact StudyPal | We're Here to Support You",
-  description: "Reach out to StudyPal for support, partnerships, or feedback. We're here to help students, parents, teachers, and schools across Ghana.",
+  title: "Contact | StudyPal",
+  description: "Reach StudyPal by WhatsApp, email or the contact form. We help students, parents, teachers and schools across Ghana.",
 };
+
+const FAQ: [string, string][] = [
+  ["How do I bring my school on board?", "Send us a message with the form and choose the role that fits you. We'll take you through it."],
+  ["Can a teacher join without the school?", "Yes. Sign up as a teacher, create a classroom and invite your students."],
+  ["How do I link my child's account?", "Your child finds an invite code in their StudyPal profile. Enter it in your parent account and you're connected."],
+];
 
 export default function ContactPage() {
   return (
-    <main className="min-h-screen bg-background text-foreground transition-colors duration-300">
+    <>
       <Navbar />
-      <ContactHero />
-      <div className="flex flex-col gap-24 py-24">
-        <ContactOptions />
-        <ContactForm />
-        <SocialSection />
-        <ContactFAQ />
-      </div>
+      <main>
+        <PageTop title="Ask us anything. Even number 7.">
+          <p>Questions, ideas, a school that wants to join: we&apos;d like to hear it.</p>
+          <p className="mt-8 flex flex-wrap gap-3">
+            <a href="https://wa.me/233278256127" className="btn btn-ink">Chat on WhatsApp</a>
+            <a href="mailto:studypalgh@gmail.com" className="btn btn-line">studypalgh@gmail.com</a>
+          </p>
+        </PageTop>
+        <div className="band"><ContactForm /></div>
+        <Faq title="Often asked" items={FAQ} />
+      </main>
       <Footer />
-    </main>
+    </>
   );
 }
