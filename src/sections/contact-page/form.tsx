@@ -42,7 +42,7 @@ export const ContactForm = () => {
             className="text-center mb-12"
           >
             <h2 className="text-3xl font-bold mb-4 text-foreground">Send Us a Message</h2>
-            <p className="text-muted-foreground">Fill out the form below and we'll get back to you within 24 hours.</p>
+            <p className="text-muted-foreground">Fill out the form below and we&apos;ll get back to you within 24 hours.</p>
           </motion.div>
 
           <AnimatePresence mode="wait">
@@ -77,22 +77,22 @@ export const ContactForm = () => {
               >
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
-                    <label className="text-sm font-bold text-foreground ml-1">Full Name</label>
+                    <label htmlFor="contact-name" className="text-sm font-bold text-foreground ml-1">Full Name</label>
                     <input
                       required
-                      name="name"
+                      id="contact-name" name="name"
                       type="text"
-                      placeholder="John Doe"
+                      placeholder="Ama Mensah"
                       className="w-full bg-secondary border border-border rounded-xl px-4 py-3 text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all"
                     />
                   </div>
                   <div className="space-y-2">
-                    <label className="text-sm font-bold text-foreground ml-1">Email Address</label>
+                    <label htmlFor="contact-email" className="text-sm font-bold text-foreground ml-1">Email Address</label>
                     <input
                       required
-                      name="email"
+                      id="contact-email" name="email"
                       type="email"
-                      placeholder="john@example.com"
+                      placeholder="ama@example.com"
                       className="w-full bg-secondary border border-border rounded-xl px-4 py-3 text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all"
                     />
                   </div>
@@ -100,10 +100,10 @@ export const ContactForm = () => {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
-                    <label className="text-sm font-bold text-foreground ml-1">Your Role</label>
+                    <label htmlFor="contact-role" className="text-sm font-bold text-foreground ml-1">Your Role</label>
                     <select
                       required
-                      name="role"
+                      id="contact-role" name="role"
                       className="w-full bg-secondary border border-border rounded-xl px-4 py-3 text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all appearance-none"
                     >
                       <option value="student">Student</option>
@@ -113,10 +113,10 @@ export const ContactForm = () => {
                     </select>
                   </div>
                   <div className="space-y-2">
-                    <label className="text-sm font-bold text-foreground ml-1">Subject</label>
+                    <label htmlFor="contact-subject" className="text-sm font-bold text-foreground ml-1">Subject</label>
                     <input
                       required
-                      name="subject"
+                      id="contact-subject" name="subject"
                       type="text"
                       placeholder="How can we help?"
                       className="w-full bg-secondary border border-border rounded-xl px-4 py-3 text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all"
@@ -125,10 +125,10 @@ export const ContactForm = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-sm font-bold text-foreground ml-1">Message</label>
+                  <label htmlFor="contact-message" className="text-sm font-bold text-foreground ml-1">Message</label>
                   <textarea
                     required
-                    name="message"
+                    id="contact-message" name="message"
                     rows={5}
                     placeholder="Tell us more about your inquiry..."
                     className="w-full bg-secondary border border-border rounded-xl px-4 py-3 text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all resize-none"
@@ -145,7 +145,7 @@ export const ContactForm = () => {
                 <button
                   disabled={status === "loading"}
                   type="submit"
-                  className="w-full bg-primary text-background font-black py-4 rounded-xl flex items-center justify-center gap-2 hover:scale-[1.02] active:scale-95 transition-all shadow-xl shadow-primary/20 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full bg-primary text-primary-foreground font-bold py-4 rounded-xl flex items-center justify-center gap-2 hover:scale-[1.02] active:scale-95 transition-all shadow-xl shadow-primary/20 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {status === "loading" ? (
                     <Loader2 className="w-6 h-6 animate-spin" />

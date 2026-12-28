@@ -10,7 +10,7 @@ const options = [
     description: "Best for fast, instant support for students and parents.",
     icon: MessageCircle,
     btnText: "Chat on WhatsApp",
-    link: "https://wa.me/0278256127", // Placeholder
+    link: "https://wa.me/233278256127", // Placeholder
     color: "bg-green-500/10",
     iconColor: "text-green-500",
   },

@@ -1,149 +1,86 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
+import { Menu, X } from "lucide-react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, Rocket } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { Logo } from "@/components/app/logo";
 import { cn } from "@/lib/utils";
-
-const navLinks = [
-  { name: "Home", href: "/" },
-  { name: "Features", href: "/features" },
-  { name: "About", href: "/about" },
-  { name: "Pricing", href: "/pricing" },
-  { name: "Schools", href: "/#schools" },
-  { name: "Contact", href: "/contact" },
-];
-
 import { ThemeToggle } from "./theme-toggle";
 
+const LINKS = [
+  { name: "Why switch", href: "/#why" },
+  { name: "Features", href: "/features" },
+  { name: "Pricing", href: "/pricing" },
+  { name: "About", href: "/about" },
+  { name: "Contact", href: "/contact" },
+];
+// These pages open on the yellow band, so the bar starts out see-through over it.
+const YELLOW = ["/", "/features", "/pricing", "/about", "/contact"];
+
 export const Navbar = () => {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const pathname = usePathname();
+  const { scrollY, scrollYProgress } = useScroll();
+  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+  useMotionValueEvent(scrollY, "change", (y) => setScrolled(y > 24));
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
-    };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+    if (!open) return;
+    const close = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [open]);
+
+  const solid = scrolled || open;
+  const onYellow = !solid && YELLOW.includes(pathname);
 
   return (
     <nav
-      className={cn(
-        "fixed top-0 left-0 right-0 z-50 transition-all duration-300 px-6 py-4",
-        isScrolled ? "bg-background/80 backdrop-blur-lg border-b border-white/5 py-3" : "bg-transparent"
-      )}
+      aria-label="Main"
+      className={cn("fixed inset-x-0 top-0 z-50 transition-colors duration-300", solid ? "bg-background text-foreground shadow-[0_1px_0_var(--border)]" : onYellow ? "text-[#020617]" : "text-foreground")}
     >
-      <div className="max-w-7xl mx-auto flex items-center justify-between">
-        {/* Logo */}
-        <Link href="/" className="flex items-center gap-2 group">
-          <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center group-hover:rotate-12 transition-transform duration-300">
-            <Rocket className="text-background w-6 h-6" />
-          </div>
-          <span className="text-xl font-bold tracking-tight text-foreground">StudyPal</span>
+      <div className="wrap flex h-18 items-center justify-between gap-6">
+        <Link href="/" aria-label="StudyPal home" className="focus rounded-xl">
+          <Logo className={onYellow ? "[&>span:first-child]:bg-[#020617] [&_svg]:text-[#facc15]" : ""} />
         </Link>
 
-        {/* Desktop Links */}
-        <div className="hidden lg:flex items-center gap-6 xl:gap-8">
-          {navLinks.map((link) => (
+        <div className="hidden items-center gap-1 lg:flex">
+          {LINKS.map((l) => (
             <Link
-              key={link.name}
-              href={link.href}
-              className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors duration-200"
+              key={l.href}
+              href={l.href}
+              aria-current={pathname === l.href ? "page" : undefined}
+              className="focus rounded-full px-4 py-2.5 font-medium underline-offset-8 hover:underline aria-[current=page]:underline"
             >
-              {link.name}
+              {l.name}
             </Link>
           ))}
         </div>
 
-        {/* CTA Buttons & Theme Toggle */}
-        <div className="hidden lg:flex items-center gap-2 xl:gap-4">
+        <div className="flex items-center gap-2">
           <ThemeToggle />
-          <Link href="/waitlist">
-            <button className="text-sm font-medium text-foreground px-4 py-2 rounded-lg hover:bg-secondary transition-colors">
-              Get Started
-            </button>
-          </Link>
-          <Link
-            href="/login"
-            className="text-sm font-medium text-foreground px-4 py-2 rounded-lg hover:bg-secondary transition-colors"
-          >
-            Log in
-          </Link>
-          <Link
-            href="/register"
-            className="bg-primary text-primary-foreground text-sm font-bold px-5 py-2.5 rounded-xl hover:bg-primary/85 transition-colors"
-          >
-            Sign up
-          </Link>
-          <button
-            disabled
-            title="Coming Soon"
-            className="hidden xl:block bg-primary/40 text-background text-sm font-bold px-5 py-2.5 rounded-xl opacity-50 cursor-not-allowed shadow-lg shadow-primary/10"
-          >
-            Download App
+          <Link href="/login" className="focus hidden rounded-full px-4 py-2.5 font-medium underline-offset-8 hover:underline sm:block">Log in</Link>
+          <Link href="/register" className={cn("btn hidden min-h-11! px-5! py-2! sm:inline-flex", onYellow ? "btn-ink" : "btn-sun")}>Sign up</Link>
+          <button type="button" aria-expanded={open} aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen(!open)} className="focus flex size-11 items-center justify-center rounded-full lg:hidden">
+            {open ? <X /> : <Menu />}
           </button>
         </div>
-
-        {/* Mobile Menu Toggle */}
-        <button
-          className="lg:hidden text-foreground p-2"
-          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-        >
-          {isMobileMenuOpen ? <X /> : <Menu />}
-        </button>
       </div>
+      {solid && <motion.div aria-hidden style={{ scaleX: scrollYProgress }} className="absolute inset-x-0 bottom-0 h-[3px] origin-left bg-primary" />}
 
-      {/* Mobile Menu Overlay */}
       <AnimatePresence>
-        {isMobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            className="absolute top-full left-0 right-0 bg-background border-b border-border p-6 lg:hidden flex flex-col gap-6 shadow-xl"
-          >
-            {navLinks.map((link) => (
-              <Link
-                key={link.name}
-                href={link.href}
-                className="text-lg font-medium text-muted-foreground hover:text-foreground"
-                onClick={() => setIsMobileMenuOpen(false)}
-              >
-                {link.name}
-              </Link>
-            ))}
-            <div className="flex flex-col gap-3 pt-4 border-t border-border">
-              <div className="flex items-center justify-between px-2 mb-2">
-                <span className="text-sm font-medium text-muted-foreground">Appearance</span>
-                <ThemeToggle />
+        {open && (
+          <motion.div initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.2 }} className="absolute inset-x-0 top-full h-[calc(100dvh-4.5rem)] overflow-y-auto bg-background lg:hidden">
+            <div className="wrap flex flex-col py-6">
+              {LINKS.map((l) => (
+                <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="border-b py-4 font-display text-3xl font-semibold tracking-tight">{l.name}</Link>
+              ))}
+              <div className="mt-8 grid grid-cols-2 gap-3">
+                <Link href="/login" className="btn btn-line">Log in</Link>
+                <Link href="/register" className="btn btn-sun">Sign up</Link>
               </div>
-              <Link href="/waitlist" onClick={() => setIsMobileMenuOpen(false)}>
-                <button className="w-full py-3 text-foreground border border-border rounded-xl">
-                  Get Started
-                </button>
-              </Link>
-              <Link
-                href="/login"
-                className="w-full py-3 text-center text-foreground border border-border rounded-xl"
-              >
-                Log in
-              </Link>
-              <Link
-                href="/register"
-                className="w-full py-3 text-center bg-primary text-primary-foreground font-bold rounded-xl"
-              >
-                Sign up
-              </Link>
-              <button
-                disabled
-                title="Coming Soon"
-                className="w-full py-3 bg-primary/40 text-background font-bold rounded-xl opacity-50 cursor-not-allowed"
-              >
-                Download App
-              </button>
             </div>
           </motion.div>
         )}

@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import { Inter, Space_Grotesk } from "next/font/google";
+import { Inter, Reenie_Beanie, Space_Grotesk } from "next/font/google";
 import Script from "next/script";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { Analytics } from "@vercel/analytics/next";
 import "../globals.css";
+import "./site.css";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -15,10 +16,13 @@ const spaceGrotesk = Space_Grotesk({
   variable: "--font-heading",
 });
 
+/** The red pen in the marking example. */
+const pen = Reenie_Beanie({ subsets: ["latin"], weight: "400", variable: "--font-pen", preload: false });
+
 export const metadata: Metadata = {
-  title: "StudyPal | AI-Powered Learning for JHS & SHS Students in Ghana",
+  title: "StudyPal | Lessons, practice and marking for BECE and WASSCE",
   description:
-    "StudyPal helps students in Ghana practice for BECE and WASSCE with AI tutoring, essay marking, and personalized learning insights.",
+    "One place to learn the topic, practise the questions, get your essays marked and see what to fix next. Made in Ghana for BECE and WASSCE.",
   keywords: [
     "BECE",
     "WASSCE",
@@ -30,18 +34,11 @@ export const metadata: Metadata = {
     "Exam Preparation",
   ],
   openGraph: {
-    title: "StudyPal | AI-Powered Learning for Ghana",
+    title: "StudyPal: walk into the exam hall knowing the answers",
     description:
-      "The leading AI educational ecosystem in Ghana. Practice exams, track progress, and improve faster.",
+      "Lessons, practice, marking and progress in one place, for students in Ghana and the people behind them.",
     url: "https://study-pal-web.vercel.app",
     siteName: "StudyPal",
-    images: [
-      {
-        url: "/og-image.jpg", // User should add this image later
-        width: 1200,
-        height: 630,
-      },
-    ],
     locale: "en_GH",
     type: "website",
   },
@@ -58,9 +55,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="scroll-smooth" suppressHydrationWarning>
+    <html lang="en" className={`scroll-smooth ${inter.variable} ${spaceGrotesk.variable} ${pen.variable}`} suppressHydrationWarning>
       <body
-        className={`${inter.variable} ${spaceGrotesk.variable} antialiased bg-background text-foreground transition-colors duration-300`}
+        className="antialiased bg-background text-foreground"
       >
         <ThemeProvider
           attribute="class"
