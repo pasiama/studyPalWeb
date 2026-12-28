@@ -56,7 +56,7 @@ function Frame({ area, user, children }: { area: Area; user: User; children: Rea
         <ThemeToggle />
       </header>
 
-      <main id="content" tabIndex={-1} className="mx-auto w-full max-w-6xl px-4 pt-6 pb-28 outline-none sm:px-8 lg:py-8">
+      <main id="content" tabIndex={-1} className="mx-auto w-full max-w-6xl has-data-wide:max-w-[84rem] px-4 pt-6 pb-28 outline-none sm:px-8 lg:py-8">
         {children}
       </main>
 

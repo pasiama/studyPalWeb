@@ -8,6 +8,7 @@ import { Async, PageHeader, Tabs, cardClass, rowLinkClass } from "@/components/a
 import { QuickQuestion, RevealQuestion } from "@/components/app/student/quick-question";
 import { courseHref, type NotesLesson } from "@/lib/app/notes";
 import type { Area } from "@/lib/app/routes";
+import { StudyPanel } from "@/components/app/study/panel";
 import { useApi } from "@/lib/app/use-api";
 import { cn } from "@/lib/utils";
 import { LessonBlock } from "./blocks";
@@ -35,7 +36,12 @@ export function LessonPage({ area }: { area: Area }) {
               ]}
             />
           )}
-          {l.teacher && tab === "guide" ? <TeachingGuide lesson={l} guide={l.teacher} /> : l.teacher && tab === "review" ? <LessonReviews path={`${path}/reviews`} status={l.status} /> : <LessonBody lesson={l} area={area} />}
+          {l.teacher && tab === "guide" ? <TeachingGuide lesson={l} guide={l.teacher} /> : l.teacher && tab === "review" ? <LessonReviews path={`${path}/reviews`} status={l.status} /> : (
+            <div data-wide className="items-start gap-8 xl:grid xl:grid-cols-[minmax(0,1fr)_22rem] min-[85rem]:grid-cols-[minmax(0,1fr)_25rem] 2xl:grid-cols-[minmax(0,48rem)_minmax(0,1fr)]">
+              <LessonBody lesson={l} area={area} />
+              <StudyPanel key={l.id} lesson={l} area={area} />
+            </div>
+          )}
         </div>
       )}
     </Async>
