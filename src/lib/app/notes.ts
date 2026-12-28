@@ -38,6 +38,8 @@ export type TeacherGuide = {
   stretch: string;
   noKit?: string;
 };
+/** Something to know by heart. */
+export type Formula = { name: string; formula: string; note?: string };
 export type NotesLesson = {
   id: string;
   title: string;
@@ -52,6 +54,9 @@ export type NotesLesson = {
   blocks: Block[];
   words: { term: string; meaning: string }[];
   questions: LessonQuestion[];
+  formulas: Formula[];
+  /** From the other lessons of the same topic. */
+  topicFormulas: { id: string; title: string; formulas: Formula[] }[];
   previous: { id: string; title: string } | null;
   next: { id: string; title: string } | null;
   status?: LessonStatus;

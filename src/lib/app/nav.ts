@@ -1,6 +1,6 @@
 import {
   BadgeCheck, BarChart3, BookOpen, BookOpenCheck, ClipboardList, Coins, FileText, Gift, Home, Library, MessageSquare,
-  NotebookPen, PencilLine, School, Sparkles, Store, Trophy, User, Users, Video, type LucideIcon,
+  NotebookPen, PencilLine, School, Sparkles, StickyNote, Store, Trophy, User, Users, Video, type LucideIcon,
 } from "lucide-react";
 import type { Area } from "./routes";
 
@@ -22,6 +22,7 @@ export const NAV: Record<Area, { title?: string; items: NavItem[] }[]> = {
       items: [
         { label: "Practice", href: "/student/practice", icon: PencilLine, ready: true, tab: true },
         { label: "Library", href: "/student/library", icon: Library, ready: true },
+        { label: "My notes", href: "/student/notes", icon: StickyNote, ready: true },
         { label: "Classrooms", href: "/student/classrooms", icon: Users, ready: true },
         { label: "Messages", href: "/student/messages", icon: MessageSquare, ready: true },
       ],
