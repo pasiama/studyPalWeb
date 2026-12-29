@@ -35,7 +35,7 @@ export function MustKnow({ lesson: l }: { lesson: NotesLesson }) {
         <dl className="space-y-3">
           {l.words.map((w) => (
             <div key={w.term}>
-              <dt className="flex items-center justify-between gap-2 font-medium">{w.term}<SpeakButton text={w.term} /></dt>
+              <dt className="flex items-center justify-between gap-2 font-medium">{w.term}<SpeakButton text={w.term} french={l.subject === "french"} /></dt>
               <dd className="text-muted-foreground"><RichText text={w.meaning} inline /></dd>
             </div>
           ))}

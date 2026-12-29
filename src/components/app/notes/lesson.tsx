@@ -9,6 +9,7 @@ import { QuickQuestion, RevealQuestion } from "@/components/app/student/quick-qu
 import { courseHref, type NotesLesson } from "@/lib/app/notes";
 import type { Area } from "@/lib/app/routes";
 import { StudyPanel } from "@/components/app/study/panel";
+import { FrenchVoiceNote } from "@/components/app/study/speak-button";
 import { useApi } from "@/lib/app/use-api";
 import { cn } from "@/lib/utils";
 import { LessonBlock } from "./blocks";
@@ -52,6 +53,7 @@ function LessonBody({ lesson: l, area }: { lesson: NotesLesson; area: Area }) {
   const href = (id: string) => `${courseHref(area, l.subject, l.class)}/${id}`;
   return (
     <article className="max-w-3xl space-y-6 text-[1.05rem] leading-relaxed">
+      {l.subject === "french" && <FrenchVoiceNote />}
       {l.blocks.map((b, i) => <LessonBlock key={i} block={b} />)}
 
       <section className="space-y-4 pt-4">

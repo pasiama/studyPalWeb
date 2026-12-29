@@ -18,6 +18,8 @@ export type WordResult = {
 
 export const ACCENTS = [["en-GB", "British"], ["en-US", "American"]] as const;
 export type Accent = (typeof ACCENTS)[number][0];
+/** What a device can be asked to speak: English as the student likes it, and French in the French lessons. */
+export type Voice = Accent | "fr-FR";
 const ACCENT_KEY = "studypal-accent";
 
 const accentListeners = new Set<() => void>();
@@ -43,7 +45,7 @@ export const useAccent = () => useSyncExternalStore(watchAccent, readAccent, () 
 
 const canSpeak = () => typeof window !== "undefined" && "speechSynthesis" in window;
 /** A voice on the device itself also works without internet. */
-const voiceFor = (accent: Accent) =>
+const voiceFor = (accent: Voice) =>
   speechSynthesis.getVoices().filter((v) => v.lang.replace("_", "-").startsWith(accent)).sort((a, b) => Number(b.localService) - Number(a.localService))[0];
 const watchVoices = (fn: () => void) => {
   if (!canSpeak()) return () => {};
@@ -52,10 +54,13 @@ const watchVoices = (fn: () => void) => {
 };
 
 /** "other": the device can speak, but not in this accent. */
-export const useVoice = (accent: Accent) =>
+export const useVoice = (accent: Voice) =>
   useSyncExternalStore(watchVoices, () => (!canSpeak() ? "none" : !speechSynthesis.getVoices().length || voiceFor(accent) ? "ready" : "other"), () => "ready");
 
-export function speak(text: string, accent: Accent) {
+/** The French in a table cell or a list of key words, without the marks that are only for the eye. */
+export const frenchToSay = (text: string) => text.replace(/\*/g, "").replace(/\s*[/→]\s*/g, ", ");
+
+export function speak(text: string, accent: Voice) {
   if (!canSpeak()) return;
   speechSynthesis.cancel();
   const said = new SpeechSynthesisUtterance(text.replace(/\s*\([^)]*\)/g, ""));
