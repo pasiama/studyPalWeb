@@ -1,5 +1,6 @@
 import { FlaskConical, Lightbulb, PinIcon, Sprout, TriangleAlert } from "lucide-react";
 import { RichText } from "@/components/app/rich-text";
+import { SpeakButton } from "@/components/app/study/speak-button";
 import { type Block } from "@/lib/app/notes";
 import { cn } from "@/lib/utils";
 import { LessonFigure, SolutionSteps } from "./solution";
@@ -19,18 +20,23 @@ const CALLOUTS = {
   remember: { icon: PinIcon, box: "border-2 border-primary" },
 };
 
+/** A column headed "French" can be listened to, line by line or as a whole. */
 function LessonTable({ block }: { block: Extract<Block, { type: "table" }> }) {
+  const french = block.head.indexOf("French");
+  const cell = (c: string, k: number) => (k === french && c ? <span className="flex items-start justify-between gap-2"><span className="py-1.5"><RichText text={c} inline /></span><SpeakButton text={c} french /></span> : french >= 0 ? <span className="block py-1.5"><RichText text={c} inline /></span> : <RichText text={c} inline />);
   return (
     <div className="overflow-x-auto rounded-2xl border" tabIndex={0} role="region" aria-label={block.caption ?? "Table"}>
       <table className="w-full text-left text-base">
-        {block.caption && <caption className="border-b bg-muted px-4 py-3 text-left font-semibold">{block.caption}</caption>}
+        {block.caption && <caption className="border-b bg-muted px-4 py-3 text-left font-semibold">
+          <span className="flex flex-wrap items-center justify-between gap-2">{block.caption}{french >= 0 && <SpeakButton french label="Listen to all" text={block.rows.map((r) => r[french]).filter(Boolean).join("\n")} />}</span>
+        </caption>}
         <thead>
           <tr className="border-b">{block.head.map((h, i) => <th key={i} scope="col" className="min-w-24 px-4 py-2.5 align-bottom font-semibold"><RichText text={h} inline /></th>)}</tr>
         </thead>
         <tbody>
           {block.rows.map((r, i) => (
             <tr key={i} className="border-b last:border-0">
-              {r.map((c, k) => (k === 0 ? <th key={k} scope="row" className="px-4 py-2.5 align-top font-medium"><RichText text={c} inline /></th> : <td key={k} className="px-4 py-2.5 align-top"><RichText text={c} inline /></td>))}
+              {r.map((c, k) => (k === 0 ? <th key={k} scope="row" className="px-4 py-2.5 align-top font-medium">{cell(c, k)}</th> : <td key={k} className="px-4 py-2.5 align-top">{cell(c, k)}</td>))}
             </tr>
           ))}
         </tbody>
