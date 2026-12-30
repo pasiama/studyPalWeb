@@ -27,7 +27,7 @@ export function LessonSubjects({ area }: { area: Area }) {
                 <img src={`/syllabus/${s.slug}.webp`} alt="" width={720} height={360} className="aspect-2/1 w-full object-cover" />
                 <span className="space-y-1 p-3 sm:p-5">
                   <span className="block font-display leading-snug font-semibold sm:text-lg">{s.name}</span>
-                  <span className="block text-sm text-muted-foreground">{cls.name}, {plural(cls.lessons, "lesson")}</span>
+                  <span className="block text-sm text-muted-foreground">{s.language === null ? "Choose your language" : <>{s.language && `${s.language.name}, `}{cls.name}, {plural(cls.lessons, "lesson")}</>}</span>
                 </span>
               </Link>
             </li>

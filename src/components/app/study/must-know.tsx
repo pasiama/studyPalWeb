@@ -1,5 +1,5 @@
 import { RichText } from "@/components/app/rich-text";
-import type { Formula, NotesLesson } from "@/lib/app/notes";
+import { hasVoice, type Formula, type NotesLesson } from "@/lib/app/notes";
 import { SpeakButton } from "./speak-button";
 
 const Formulas = ({ items }: { items: Formula[] }) => (
@@ -35,7 +35,7 @@ export function MustKnow({ lesson: l }: { lesson: NotesLesson }) {
         <dl className="space-y-3">
           {l.words.map((w) => (
             <div key={w.term}>
-              <dt className="flex items-center justify-between gap-2 font-medium">{w.term}<SpeakButton text={w.term} french={l.subject === "french"} /></dt>
+              <dt className="flex items-center justify-between gap-2 font-medium">{w.term}{hasVoice(l.subject) && <SpeakButton text={w.term} french={l.subject === "french"} />}</dt>
               <dd className="text-muted-foreground"><RichText text={w.meaning} inline /></dd>
             </div>
           ))}
