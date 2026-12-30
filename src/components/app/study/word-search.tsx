@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Async, SearchField } from "@/components/app/page";
 import { RichText } from "@/components/app/rich-text";
 import { Button } from "@/components/ui/button";
-import { courseHref } from "@/lib/app/notes";
+import { courseHref, hasVoice } from "@/lib/app/notes";
 import type { Area } from "@/lib/app/routes";
 import type { WordResult } from "@/lib/app/study";
 import { useApi } from "@/lib/app/use-api";
@@ -57,7 +57,7 @@ function Meaning({ result: r, area, onLook }: { result: WordResult; area: Area; 
     <div className="space-y-4">
       <div className="flex items-center gap-1">
         <h3 className="font-display text-2xl font-semibold break-words">{r.word}</h3>
-        <SpeakButton text={r.word} french={r.lessons[0]?.subject === "french"} />
+        {hasVoice(r.lessons[0]?.subject) && <SpeakButton text={r.word} french={r.lessons[0]?.subject === "french"} />}
       </div>
       {r.lessons.map((l) => (
         <div key={l.meaning} className="space-y-1">

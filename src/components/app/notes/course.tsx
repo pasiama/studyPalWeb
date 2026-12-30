@@ -2,26 +2,29 @@
 
 import { BookOpen, ChevronRight } from "lucide-react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { RichText } from "@/components/app/rich-text";
 import { Async, Empty, PageHeader, Section, Tabs, cardClass, rowLinkClass } from "@/components/app/page";
-import { courseHref, type Course } from "@/lib/app/notes";
+import { GHANAIAN, courseHref, type Course } from "@/lib/app/notes";
 import type { Area } from "@/lib/app/routes";
 import { CLASSES } from "@/lib/app/syllabus";
 import { useApi } from "@/lib/app/use-api";
 import { cn } from "@/lib/utils";
+import { LanguagePicker } from "./language-picker";
 
 /** One subject's lessons for one class, in teaching order. */
 export function CourseLessons({ area }: { area: Area }) {
   const { subject, cls } = useParams<{ subject: string; cls: string }>();
+  const router = useRouter();
   const course = useApi<Course>(`/notes/${subject}/${cls}`);
   return (
     <div className="space-y-6">
       <PageHeader title={course.data?.name ?? "Lessons"} back={{ href: `/${area}/library`, label: area === "teacher" ? "Lesson notes" : "Library" }} />
       <Tabs label="Class" items={CLASSES.map((c) => ({ label: `Basic ${c}`, href: courseHref(area, subject, c), current: String(c) === cls }))} />
+      {course.data?.language && <LanguagePicker key={course.data.slug} course={course.data} onChosen={() => (subject === GHANAIAN ? course.reload() : router.replace(courseHref(area, GHANAIAN, Number(cls))))} />}
       <Async of={course} rows={5} notFound="There are no lessons for this subject.">
         {(c) =>
-          c.strands.length ? (
+          c.language === null ? <LanguagePicker course={c} onChosen={course.reload} /> : c.strands.length ? (
             <div className="max-w-3xl space-y-10">
               {c.strands.flatMap((s) =>
                 s.topics.map((t) => (

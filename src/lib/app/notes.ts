@@ -3,7 +3,10 @@ import type { Area } from "./routes";
 import { CLASSES } from "./syllabus";
 
 /** StudyPal's own lessons, as `/notes` returns them. Only teachers get `status` and `teacher`. */
-export type NotesSubject = { slug: string; name: string; classes: { number: number; name: string; lessons: number }[] };
+/** One of the Ghanaian languages. Each student studies one. */
+export type Language = { slug: string; name: string };
+/** Only the Ghanaian Language subject has `language`: the chosen one, or null until there is one. */
+export type NotesSubject = { slug: string; name: string; language?: Language | null; classes: { number: number; name: string; lessons: number }[] };
 export type LessonStatus = "review" | "published";
 export type LessonSummary = { id: string; title: string; intro: string; minutes: number; status?: LessonStatus };
 export type Course = {
@@ -11,6 +14,9 @@ export type Course = {
   name: string;
   classNumber: number;
   className: string;
+  /** Only for the Ghanaian languages. */
+  language?: Language | null;
+  languages?: Language[];
   strands: { number: number; title: string; topics: { number: number; title: string; lessons: LessonSummary[] }[] }[];
 };
 
@@ -63,6 +69,11 @@ export type NotesLesson = {
   teacher?: TeacherGuide;
 };
 export type Review = { id: string; verdict: "GOOD" | "CHANGE"; comment: string; updatedAt: string; by: string; school: string | null; mine: boolean };
+
+export const GHANAIAN = "ghanaian-language";
+const LANGUAGES = ["asante-twi", "akuapem-twi", "fante", "ga", "ewe"];
+/** Devices have no voice for the Ghanaian languages, and an English voice says the words wrongly. */
+export const hasVoice = (subject: string | undefined) => !LANGUAGES.includes(subject ?? "");
 
 export const noteFigureUrl = (src: string) => `${API_URL}/notes/figures/${src}`;
 export const courseHref = (area: Area, subject: string, cls: number) => `/${area}/library/course/${subject}/${cls}`;
