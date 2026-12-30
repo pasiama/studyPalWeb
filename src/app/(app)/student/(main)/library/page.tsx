@@ -61,7 +61,7 @@ function AiLessons() {
       {(all) => {
         if (!all.length)
           return (
-            <Empty icon={Sparkles} title="No AI lessons yet" action={<ActionLink href="/student/practice">Take a test</ActionLink>}>
+            <Empty icon={Sparkles} title="No AI lessons yet" action={<ActionLink href="/student/past-questions">Take a test</ActionLink>}>
               When you lose marks on a topic, choose Study this and a lesson is written for it. It&apos;s then kept here.
             </Empty>
           );

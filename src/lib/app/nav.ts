@@ -20,6 +20,7 @@ export const NAV: Record<Area, { title?: string; items: NavItem[] }[]> = {
     {
       title: "Learn",
       items: [
+        { label: "Past questions", href: "/student/past-questions", icon: FileText, ready: true, tab: true },
         { label: "Practice", href: "/student/practice", icon: PencilLine, ready: true, tab: true },
         { label: "Library", href: "/student/library", icon: Library, ready: true },
         { label: "My notes", href: "/student/notes", icon: StickyNote, ready: true },

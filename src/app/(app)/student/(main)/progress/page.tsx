@@ -34,7 +34,7 @@ export default function ProgressPage() {
 }
 
 const nothingYet = (
-  <Empty icon={BarChart3} title="No results yet" action={<ActionLink href="/student/practice">Take a test</ActionLink>}>
+  <Empty icon={BarChart3} title="No results yet" action={<ActionLink href="/student/past-questions">Take a test</ActionLink>}>
     Finish a test and your scores will build up here.
   </Empty>
 );

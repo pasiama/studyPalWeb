@@ -33,7 +33,7 @@ export default function GradesPage() {
           const papers = all.filter((g) => g.year);
           if (!papers.length)
             return (
-              <Empty icon={FileText} title="No past papers taken yet" action={<ActionLink href="/student/practice">Choose a paper</ActionLink>}>
+              <Empty icon={FileText} title="No past papers taken yet" action={<ActionLink href="/student/past-questions">Choose a paper</ActionLink>}>
                 Take Paper 1 and Paper 2 of the same subject and year.
               </Empty>
             );
@@ -66,7 +66,7 @@ export default function GradesPage() {
                                 {score.replace("/", " out of ")}
                               </Link>
                             ) : (
-                              <Link href={`/student/practice/${encodeURIComponent(g.subject)}`} className="rounded-sm font-medium text-brand-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ring">
+                              <Link href={`/student/past-questions/${encodeURIComponent(g.subject)}`} className="rounded-sm font-medium text-brand-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ring">
                                 Take this paper
                               </Link>
                             )}

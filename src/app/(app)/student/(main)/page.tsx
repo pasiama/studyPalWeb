@@ -7,6 +7,7 @@ import { useAuth } from "@/components/app/auth-provider";
 import { ActionLink, PageHeader, Section, cardClass, rowLinkClass } from "@/components/app/page";
 import { Stats, firstName } from "@/components/app/stats";
 import { ResultList } from "@/components/app/student/result-list";
+import { type SetResult, SetResults } from "@/components/app/student/set-results";
 import { TopicList } from "@/components/app/student/topic-list";
 import { openAttempts } from "@/lib/app/exam-attempt";
 import { plural } from "@/lib/app/format";
@@ -24,6 +25,7 @@ const more = (href: string, label: string) => (
 export default function StudentHome() {
   const { user } = useAuth();
   const { data: results } = useApi<Submission[]>("/tests/all-submissions");
+  const { data: sets } = useApi<SetResult[]>("/tests/set-results");
   const { data: analytics } = useApi<Analytics>("/library/analytics");
   const { data: classes } = useApi<ClassroomSummary[]>("/classrooms/list");
   const [unfinished] = useState(() => (user ? openAttempts(user.id) : []));
@@ -34,7 +36,7 @@ export default function StudentHome() {
 
   return (
     <div className="space-y-9">
-      <PageHeader title={`Hello, ${firstName(user.name)}`} action={taken > 0 && <ActionLink href="/student/practice">Take a test</ActionLink>}>
+      <PageHeader title={`Hello, ${firstName(user.name)}`} action={taken > 0 && <ActionLink href="/student/past-questions">Take a test</ActionLink>}>
         {taken > 0 ? "Here's how your practice is going." : "Take your first test to see where you stand."}
       </PageHeader>
 
@@ -63,8 +65,14 @@ export default function StudentHome() {
             <PencilLine className="mt-1 size-6 shrink-0 text-brand-ink" aria-hidden />
             <p className="max-w-md">Choose a subject and a past paper. You&apos;ll get your score, the right answers and the topics to work on.</p>
           </div>
-          <ActionLink href="/student/practice">Choose a paper</ActionLink>
+          <ActionLink href="/student/past-questions">Choose a paper</ActionLink>
         </div>
+      )}
+
+      {!!sets?.length && (
+        <Section title="Your practice sets" action={more("/student/practice", "All sets")}>
+          <SetResults sets={sets.slice(0, 6)} />
+        </Section>
       )}
 
       {focus.length > 0 && (

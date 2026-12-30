@@ -32,7 +32,7 @@ export default function SubjectProgressPage() {
       <PageHeader
         title={subject}
         back={{ href: "/student/progress?tab=subjects", label: "All subjects" }}
-        action={<ActionLink href={`/student/practice/${encodeURIComponent(subject)}`}>Practise {subject}</ActionLink>}
+        action={<ActionLink href={`/student/past-questions/${encodeURIComponent(subject)}`}>Practise {subject}</ActionLink>}
       />
       {topics.length > 0 && (
         <Section title="Topics, weakest first">
